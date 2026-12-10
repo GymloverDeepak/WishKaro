@@ -32,6 +32,10 @@ export class AnimationEngine {
   #listeners = new Set()
   // Static scenes (scene.isStatic) only repaint when something changed.
   #dirty = true
+  // `playing` is the user's choice; `suspended` stops the loop while the
+  // preview can't be seen (scrolled away, tab hidden) without changing it.
+  #playing = false
+  #suspended = false
 
   /**
    * @param {HTMLCanvasElement} canvas
@@ -52,7 +56,16 @@ export class AnimationEngine {
   }
 
   get isPlaying() {
-    return this.#rafId !== 0
+    return this.#playing
+  }
+
+  get isSuspended() {
+    return this.#suspended
+  }
+
+  /** The current scene (read-only; for diagnostics and tests). */
+  get scene() {
+    return this.#scene
   }
 
   setPixelScale(pixelScale) {
@@ -81,9 +94,10 @@ export class AnimationEngine {
     this.#emit()
   }
 
-  /** Replace the scene and restart the timeline. */
+  /** Replace the scene and restart the timeline. Setting the current scene again just restarts it. */
   setScene(scene) {
-    this.#scene?.dispose?.()
+    // Never dispose the scene we're about to play (e.g. React StrictMode runs effects twice).
+    if (scene !== this.#scene) this.#scene?.dispose?.()
     this.#scene = scene
     this.#rewind()
     this.redraw()
@@ -91,16 +105,35 @@ export class AnimationEngine {
   }
 
   play() {
-    if (this.isPlaying) return
-    this.#lastTimestamp = performance.now()
-    this.#rafId = requestAnimationFrame(this.#tick)
+    if (this.#playing) return
+    this.#playing = true
+    this.#startLoop()
     this.#emit()
   }
 
   pause() {
+    this.#playing = false
+    this.#stopLoop()
+    this.#emit()
+  }
+
+  /** Stop rendering while the preview isn't visible; resumes where it left off. */
+  setSuspended(suspended) {
+    if (suspended === this.#suspended) return
+    this.#suspended = suspended
+    if (suspended) this.#stopLoop()
+    else if (this.#playing) this.#startLoop()
+  }
+
+  #startLoop() {
+    if (this.#rafId || this.#suspended) return
+    this.#lastTimestamp = performance.now()
+    this.#rafId = requestAnimationFrame(this.#tick)
+  }
+
+  #stopLoop() {
     cancelAnimationFrame(this.#rafId)
     this.#rafId = 0
-    this.#emit()
   }
 
   /** Restart the timeline from 0 and play. */
@@ -114,7 +147,7 @@ export class AnimationEngine {
   /** Repaint the current frame without advancing time (on the next frame while playing). */
   redraw() {
     this.#dirty = true
-    if (!this.isPlaying) this.#draw(0)
+    if (!this.#rafId) this.#draw(0)
   }
 
   /**

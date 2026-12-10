@@ -26,6 +26,7 @@ import { PREVIEW_QUALITY, usePreviewQuality } from '@/hooks/usePreviewQuality'
 import { useTextLayout } from '@/hooks/useTextLayout'
 import { TEXT_SAFE_AREA } from '@/config/output'
 import { selectBackground } from '@/state/editorState'
+import { hashString } from '@/utils/random'
 import styles from './HomePage.module.css'
 
 const SECTIONS = [
@@ -52,15 +53,25 @@ export function HomePage() {
   const previewText = state.message.trim() ? state.message : MESSAGE_PLACEHOLDER
   const { layout: textLayout, style: textStyle, fontsReady } = useTextLayout(state, previewText)
 
-  // Styles without a renderer yet fall back to the clearly labelled static preview.
-  // Text is only drawn once its fonts are loaded, so it is never shown in a fallback font.
+  // Every style has a real animated scene; the static text scene remains as a
+  // fallback for any style without one. Text is only drawn once its fonts are
+  // loaded, so it never appears in a fallback font. Any change to the style,
+  // effect, message, text or timing creates a new scene, which restarts the preview.
   const isStaticPreview = !visualStyle?.createScene
+  const { textColor, durationSeconds, speed, effectId } = state
   const scene = useMemo(() => {
-    const options = { layout: fontsReady ? textLayout : null, style: textStyle }
-    return visualStyle?.createScene
-      ? visualStyle.createScene({ ...options, effectId: state.effectId })
-      : createStaticPreviewScene(options)
-  }, [visualStyle, fontsReady, textLayout, textStyle, state.effectId])
+    const layout = fontsReady ? textLayout : null
+    if (!visualStyle?.createScene) return createStaticPreviewScene({ layout, style: textStyle })
+    return visualStyle.createScene({
+      layout,
+      textStyle,
+      textColor,
+      effectId,
+      durationSeconds,
+      speed,
+      seed: hashString(`${visualStyle.id}|${effectId}|${previewText}`),
+    })
+  }, [visualStyle, fontsReady, textLayout, textStyle, textColor, effectId, durationSeconds, speed, previewText])
 
   const { previewMode, background: backgroundSettings } = state
   const background = useMemo(

@@ -1,9 +1,9 @@
-# WishKaro architecture: text, export, performance and Android storage
+# WishKaro architecture: text, animation, export, performance and Android storage
 
-Status: the engine (`src/animations`), the **text engine** (section 0), format
-definitions and capability checks (`src/export`), and share/cache services
-(`src/services`) exist. The video exporters, export worker and Android gallery plugin
-described in sections 1–3 are a **plan** and are not implemented yet.
+Status: implemented: the **text engine** (section 0), the **animation engine**
+(section 4), format definitions and capability checks (`src/export`), and share/cache
+services (`src/services`). Still a **plan**: the video exporters, export worker and
+Android gallery plugin described in sections 1–3.
 
 ---
 
@@ -198,3 +198,47 @@ Level 2, with `canShareFile(mimeType)` to decide whether to show the button.
 **Cache hygiene (to add with the exporters):** the app can't know when a share
 target has finished reading the file. On startup, delete cached exports older
 than 24 hours instead of deleting them right after sharing.
+
+---
+
+## 4. Animation engine
+
+```
+registry/ ── CATEGORIES (8) ── styles (37) ── compatible effects (8)
+                                  │
+                       style definition (category folder)
+                       { createSystems(env), text?: { style, idle, decorate, alpha, clip, post } }
+                                  │
+core/celebrationScene ── back systems → animated message → front systems
+                          │                  │
+                  shared/systems       core/textAnimator + core/effects
+                  (drift, burst,       (pieces as sprites; effect = motion function;
+                   twinkle, pools)      settles into the exact Phase 3 rendering)
+```
+
+- **Definitions, behaviour and rendering are separate.** A category folder only
+  declares its styles: which particle systems they use, with what shapes, colors and
+  numbers, plus optional text hooks (neon tube style, laser clip, shimmer post-process,
+  foil letter balloons). Particle behaviour lives in `shared/systems.js` and
+  category-specific systems; drawing uses cached `Path2D` shapes and sprites.
+- **Adding a style:** add one definition object to the category's `styles` array with
+  its `effects`. The registry, editor dropdowns, validation and the test suite pick it up
+  automatically.
+- **Effects** (`core/effects.js`) are pure motion functions `(progress, piece) →
+  { x, y, scale, rotation, alpha }` with their own ordering and timing: float & assemble,
+  fly in formation, pop (elastic), rise up, spiral, explosion (overshoot), fade, zoom
+  (camera). The message is split into Latin letters / whole Hindi words so Devanagari
+  shaping is never broken; letter balloons split Hindi into whole aksharas.
+- **Timeline:** intro → entrance → reveal → climax → hold as fractions of
+  `duration × speed`, so the structure always fits the video and speed changes pace.
+  The scene emits `reveal` and `climax` events that systems react to (bursts, volleys).
+- **Determinism:** every scene is seeded (`style | effect | message`), and each run
+  (first play, replay, loop) resets the same objects with an identical random stream,
+  so a fixed-timestep export reproduces the preview exactly. Verified by tests.
+- **Transparency:** the engine clears to transparent; no style paints a full-frame
+  background (lightning lights a soft region, not the frame). Verified on real pixels for
+  every combination.
+- **Performance:** fixed-capacity particle pools (no per-frame allocation, hard caps);
+  sprites pre-rendered once as ImageBitmaps; many-particle streaks batched into a few
+  strokes by color and brightness; static scenes don't repaint; rendering suspends when
+  the preview is off-screen or the app is in the background.

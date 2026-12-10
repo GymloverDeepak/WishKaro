@@ -28,13 +28,32 @@ export function useAnimationEngine(canvasRef, { scene, background, speed, durati
   useEffect(() => {
     const engine = new AnimationEngine(canvasRef.current, initial.current)
     engineRef.current = engine
+    // Development only (compiled out of production builds): lets browser
+    // tests inspect the live scene, e.g. render its text layer on its own.
+    if (import.meta.env.DEV) canvasRef.current.__wishkaroEngine = engine
     const unsubscribe = engine.subscribe((state) => {
       setIsPlaying(state.isPlaying) // no re-render unless it actually changed
       for (const listener of listenersRef.current) listener(state)
     })
     engine.play()
 
+    // Stop rendering while the preview is scrolled out of view or the app is
+    // in the background (saves battery on phones); play/pause state is kept.
+    let onScreen = true
+    const sync = () => engine.setSuspended(!onScreen || document.visibilityState === 'hidden')
+    const observer =
+      typeof IntersectionObserver === 'function'
+        ? new IntersectionObserver(([entry]) => {
+            onScreen = entry.isIntersecting
+            sync()
+          })
+        : null
+    observer?.observe(canvasRef.current)
+    document.addEventListener('visibilitychange', sync)
+
     return () => {
+      observer?.disconnect()
+      document.removeEventListener('visibilitychange', sync)
       unsubscribe()
       engine.destroy()
       engineRef.current = null

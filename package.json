@@ -16,6 +16,7 @@
     "test": "vitest run && node scripts/test-browser.mjs",
     "test:unit": "vitest run",
     "test:browser": "node scripts/test-browser.mjs",
+    "audit:visual": "node scripts/test-browser.mjs --audit",
     "cap:sync": "npm run build && cap sync android",
     "cap:open": "cap open android",
     "android:run": "npm run cap:sync && cap run android",

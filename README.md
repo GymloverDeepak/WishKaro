@@ -10,12 +10,12 @@ hearts and more), preview it live, and export it as an HD portrait video
 One React codebase runs on the **web** (deployed on Vercel) and on **Android**
 (packaged with Capacitor). There is no separate native UI.
 
-> **Status:** Phase 3, text engine. The responsive editor works end to end, and the
-> preview draws the real message with the new text engine: Hindi, English, mixed text
-> and emoji, auto-fit and wrapping, alignment, safe area, and text effects (shadow, glow,
-> outline, gradient, layers). The preview is a clearly labelled **static** text preview
-> until animation renderers exist; export buttons stay disabled until the exporters ship.
-> See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+> **Status:** Phase 4, animation engine. All 8 categories and 37 visual styles are real
+> canvas particle animations, with 8 distinct message entrance effects, a five-part
+> timeline, true transparency and the Phase 3 text engine (Hindi, English, mixed, emoji).
+> Video export (MP4 / transparent WebM) is the next phase; export buttons stay disabled
+> until then. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and the animation gallery in
+> [docs/screenshots/phase4/](docs/screenshots/phase4/).
 
 ---
 
@@ -87,7 +87,21 @@ src/
       renderFrames.js      Deterministic fixed-timestep off-screen rendering for export
       background.js        Color / gradient / image / transparent frame backgrounds
       scene.js             Scene contract + shared drawFrame()
-    scenes/              One module per animation type (staticPreview.js for now)
+    core/                Scene composition, shared by every style
+      celebrationScene.js  Particle systems (back/front) + animated message + style text hooks
+      textAnimator.js      Message pieces (letters / whole Hindi words) as sprites, moved by an effect
+      effects.js           The 8 entrance effects as motion functions
+      timeline.js          Intro → entrance → reveal → climax → hold, scaled to the duration
+    shared/              Reusable building blocks
+      pool.js              Fixed-capacity particle pool (no per-frame allocation, hard caps)
+      systems.js           Drift, burst and twinkle systems + batched streak drawing
+      shapes.js            Cached Path2D shapes (heart, star, petal, leaf, balloon, wings…)
+      canvas.js            Sprite cache (ImageBitmap), fast per-particle transforms, glows
+      math.js, color.js    Easing, seeded helpers, color utilities
+    fireworks/ balloons/ clouds/ nature/ goldenGlitter/ neonLights/ romanticHearts/ butterflies/
+                         One folder per category: its style definitions and particle systems
+    registry/            Catalogue built from the category folders (categories → styles → effects)
+    scenes/              staticPreview.js: text-only fallback scene
     text/                Text engine (no React, no DOM; worker-safe)
       textUtils.js         Unicode helpers: NFC, grapheme clusters, word segments, script detection
       fontManager.js       Font loading (document/worker fonts), font epochs, canvas font strings
@@ -95,7 +109,6 @@ src/
       textLayout.js        Wrapping, auto-fit size, alignment, safe area (pure)
       textStyles.js        Layered styles: shadow, glow, outline, gradient, multi-layer
       textRenderer.js      Draws a layout + style on any 2D context
-    registry.js          Catalogue: categories → visual styles → compatible effects
     index.js             Public API: import from '@/animations'
   export/              Video export layer
     mp4/                 MP4 / H.264 format + encoder config + support check

@@ -1,0 +1,1010 @@
+[
+  {
+    "category": "fireworks",
+    "style": "classic-fireworks",
+    "effect": "explosion-reveal",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "classic-fireworks",
+    "effect": "rise-up",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "classic-fireworks",
+    "effect": "pop-reveal",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "classic-fireworks",
+    "effect": "fade-in",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "classic-fireworks",
+    "effect": "zoom-reveal",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "golden-fireworks",
+    "effect": "explosion-reveal",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "golden-fireworks",
+    "effect": "rise-up",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "golden-fireworks",
+    "effect": "fade-in",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "golden-fireworks",
+    "effect": "zoom-reveal",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "colorful-fireworks",
+    "effect": "explosion-reveal",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "colorful-fireworks",
+    "effect": "rise-up",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "colorful-fireworks",
+    "effect": "pop-reveal",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "colorful-fireworks",
+    "effect": "spiral-formation",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "heart-fireworks",
+    "effect": "explosion-reveal",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "heart-fireworks",
+    "effect": "pop-reveal",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "heart-fireworks",
+    "effect": "zoom-reveal",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "heart-fireworks",
+    "effect": "fade-in",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "sparkler-fireworks",
+    "effect": "spiral-formation",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "sparkler-fireworks",
+    "effect": "rise-up",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "fireworks",
+    "style": "sparkler-fireworks",
+    "effect": "fade-in",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "letter-balloons",
+    "effect": "float-assemble",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "letter-balloons",
+    "effect": "rise-up",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "letter-balloons",
+    "effect": "fly-formation",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "letter-balloons",
+    "effect": "pop-reveal",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "round-balloons",
+    "effect": "rise-up",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "round-balloons",
+    "effect": "float-assemble",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "round-balloons",
+    "effect": "pop-reveal",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "heart-balloons",
+    "effect": "float-assemble",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "heart-balloons",
+    "effect": "rise-up",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "heart-balloons",
+    "effect": "pop-reveal",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "golden-balloons",
+    "effect": "float-assemble",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "golden-balloons",
+    "effect": "rise-up",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "golden-balloons",
+    "effect": "fly-formation",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "golden-balloons",
+    "effect": "pop-reveal",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "pastel-balloons",
+    "effect": "float-assemble",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "pastel-balloons",
+    "effect": "rise-up",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "pastel-balloons",
+    "effect": "fade-in",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "rainbow-balloons",
+    "effect": "rise-up",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "rainbow-balloons",
+    "effect": "float-assemble",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "rainbow-balloons",
+    "effect": "fly-formation",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "balloons",
+    "style": "rainbow-balloons",
+    "effect": "pop-reveal",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "white-fluffy-clouds",
+    "effect": "fade-in",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "white-fluffy-clouds",
+    "effect": "float-assemble",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "white-fluffy-clouds",
+    "effect": "zoom-reveal",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "golden-clouds",
+    "effect": "fade-in",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "golden-clouds",
+    "effect": "float-assemble",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "golden-clouds",
+    "effect": "rise-up",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "dreamy-pink-clouds",
+    "effect": "fade-in",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "dreamy-pink-clouds",
+    "effect": "float-assemble",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "dreamy-pink-clouds",
+    "effect": "zoom-reveal",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "storm-clouds",
+    "effect": "fade-in",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "storm-clouds",
+    "effect": "explosion-reveal",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "storm-clouds",
+    "effect": "zoom-reveal",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "fog-reveal",
+    "effect": "fade-in",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "clouds",
+    "style": "fog-reveal",
+    "effect": "zoom-reveal",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "nature",
+    "style": "flower-bloom",
+    "effect": "pop-reveal",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "nature",
+    "style": "flower-bloom",
+    "effect": "rise-up",
+    "language": "mixed",
+    "coveredAt75": 0.002229654403567447,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "nature",
+    "style": "flower-bloom",
+    "effect": "spiral-formation",
+    "language": "hindi",
+    "coveredAt75": 0.0008006405124099279,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "nature",
+    "style": "flower-bloom",
+    "effect": "fade-in",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0.0009433962264150943
+  },
+  {
+    "category": "nature",
+    "style": "falling-leaves",
+    "effect": "float-assemble",
+    "language": "mixed",
+    "coveredAt75": 0.0033444816053511705,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "nature",
+    "style": "falling-leaves",
+    "effect": "fly-formation",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0.005604483586869495
+  },
+  {
+    "category": "nature",
+    "style": "falling-leaves",
+    "effect": "fade-in",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "nature",
+    "style": "green-forest",
+    "effect": "rise-up",
+    "language": "mixed",
+    "coveredAt75": 0.008361204013377926,
+    "coveredAtEnd": 0.0033444816053511705
+  },
+  {
+    "category": "nature",
+    "style": "green-forest",
+    "effect": "fade-in",
+    "language": "hindi",
+    "coveredAt75": 0.005604483586869495,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "nature",
+    "style": "green-forest",
+    "effect": "zoom-reveal",
+    "language": "english",
+    "coveredAt75": 0.002830188679245283,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "nature",
+    "style": "rose-petals",
+    "effect": "float-assemble",
+    "language": "mixed",
+    "coveredAt75": 0.0005574136008918618,
+    "coveredAtEnd": 0.002229654403567447
+  },
+  {
+    "category": "nature",
+    "style": "rose-petals",
+    "effect": "spiral-formation",
+    "language": "hindi",
+    "coveredAt75": 0.0040032025620496394,
+    "coveredAtEnd": 0.0032025620496397116
+  },
+  {
+    "category": "nature",
+    "style": "rose-petals",
+    "effect": "fly-formation",
+    "language": "english",
+    "coveredAt75": 0.014150943396226415,
+    "coveredAtEnd": 0.010377358490566037
+  },
+  {
+    "category": "nature",
+    "style": "rose-petals",
+    "effect": "fade-in",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0.00947603121516165
+  },
+  {
+    "category": "nature",
+    "style": "magical-garden",
+    "effect": "spiral-formation",
+    "language": "hindi",
+    "coveredAt75": 0.0040032025620496394,
+    "coveredAtEnd": 0.006405124099279423
+  },
+  {
+    "category": "nature",
+    "style": "magical-garden",
+    "effect": "pop-reveal",
+    "language": "english",
+    "coveredAt75": 0.008490566037735849,
+    "coveredAtEnd": 0.01509433962264151
+  },
+  {
+    "category": "nature",
+    "style": "magical-garden",
+    "effect": "rise-up",
+    "language": "mixed",
+    "coveredAt75": 0.007246376811594203,
+    "coveredAtEnd": 0.004459308807134894
+  },
+  {
+    "category": "nature",
+    "style": "magical-garden",
+    "effect": "fade-in",
+    "language": "hindi",
+    "coveredAt75": 0.010408326661329063,
+    "coveredAtEnd": 0.0040032025620496394
+  },
+  {
+    "category": "golden-glitter",
+    "style": "gold-dust",
+    "effect": "float-assemble",
+    "language": "english",
+    "coveredAt75": 0.005660377358490566,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "golden-glitter",
+    "style": "gold-dust",
+    "effect": "spiral-formation",
+    "language": "mixed",
+    "coveredAt75": 0.005016722408026756,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "golden-glitter",
+    "style": "gold-dust",
+    "effect": "fade-in",
+    "language": "hindi",
+    "coveredAt75": 0.005604483586869495,
+    "coveredAtEnd": 0.0008006405124099279
+  },
+  {
+    "category": "golden-glitter",
+    "style": "gold-dust",
+    "effect": "explosion-reveal",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "golden-glitter",
+    "style": "diamond-sparkles",
+    "effect": "pop-reveal",
+    "language": "mixed",
+    "coveredAt75": 0.006688963210702341,
+    "coveredAtEnd": 0.010590858416945374
+  },
+  {
+    "category": "golden-glitter",
+    "style": "diamond-sparkles",
+    "effect": "fade-in",
+    "language": "hindi",
+    "coveredAt75": 0.010408326661329063,
+    "coveredAtEnd": 0.0040032025620496394
+  },
+  {
+    "category": "golden-glitter",
+    "style": "diamond-sparkles",
+    "effect": "zoom-reveal",
+    "language": "english",
+    "coveredAt75": 0.026415094339622643,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "golden-glitter",
+    "style": "diamond-sparkles",
+    "effect": "explosion-reveal",
+    "language": "mixed",
+    "coveredAt75": 0.002229654403567447,
+    "coveredAtEnd": 0.01950947603121516
+  },
+  {
+    "category": "golden-glitter",
+    "style": "shimmer-reveal",
+    "effect": "fade-in",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0.1265012009607686
+  },
+  {
+    "category": "golden-glitter",
+    "style": "shimmer-reveal",
+    "effect": "zoom-reveal",
+    "language": "english",
+    "coveredAt75": 0.0047169811320754715,
+    "coveredAtEnd": 0.18867924528301888
+  },
+  {
+    "category": "golden-glitter",
+    "style": "glitter-explosion",
+    "effect": "explosion-reveal",
+    "language": "mixed",
+    "coveredAt75": 0.005016722408026756,
+    "coveredAtEnd": 0.005016722408026756
+  },
+  {
+    "category": "golden-glitter",
+    "style": "glitter-explosion",
+    "effect": "spiral-formation",
+    "language": "hindi",
+    "coveredAt75": 0.02241793434747798,
+    "coveredAtEnd": 0.0040032025620496394
+  },
+  {
+    "category": "golden-glitter",
+    "style": "glitter-explosion",
+    "effect": "pop-reveal",
+    "language": "english",
+    "coveredAt75": 0.026415094339622643,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "neon-lights",
+    "style": "neon-glow",
+    "effect": "fade-in",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0.00036536353671903543
+  },
+  {
+    "category": "neon-lights",
+    "style": "neon-glow",
+    "effect": "zoom-reveal",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "neon-lights",
+    "style": "neon-glow",
+    "effect": "pop-reveal",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "neon-lights",
+    "style": "laser-reveal",
+    "effect": "fly-formation",
+    "language": "mixed",
+    "coveredAt75": 0.00036536353671903543,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "neon-lights",
+    "style": "laser-reveal",
+    "effect": "zoom-reveal",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "neon-lights",
+    "style": "laser-reveal",
+    "effect": "fade-in",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "neon-lights",
+    "style": "electric-text",
+    "effect": "pop-reveal",
+    "language": "mixed",
+    "coveredAt75": 0.02703690171720862,
+    "coveredAtEnd": 0.001966955153422502
+  },
+  {
+    "category": "neon-lights",
+    "style": "electric-text",
+    "effect": "explosion-reveal",
+    "language": "hindi",
+    "coveredAt75": 0.009057971014492754,
+    "coveredAtEnd": 0.008605072463768116
+  },
+  {
+    "category": "neon-lights",
+    "style": "electric-text",
+    "effect": "zoom-reveal",
+    "language": "english",
+    "coveredAt75": 0.012853470437017995,
+    "coveredAtEnd": 0.0012084592145015106
+  },
+  {
+    "category": "neon-lights",
+    "style": "rainbow-neon",
+    "effect": "fade-in",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "neon-lights",
+    "style": "rainbow-neon",
+    "effect": "spiral-formation",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "neon-lights",
+    "style": "rainbow-neon",
+    "effect": "zoom-reveal",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "floating-hearts",
+    "effect": "float-assemble",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "floating-hearts",
+    "effect": "rise-up",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "floating-hearts",
+    "effect": "fly-formation",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "floating-hearts",
+    "effect": "fade-in",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "heart-explosion",
+    "effect": "explosion-reveal",
+    "language": "hindi",
+    "coveredAt75": 0.00149812734082397,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "heart-explosion",
+    "effect": "pop-reveal",
+    "language": "english",
+    "coveredAt75": 0.01607142857142857,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "heart-explosion",
+    "effect": "zoom-reveal",
+    "language": "mixed",
+    "coveredAt75": 0.009626274065685165,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "rose-hearts",
+    "effect": "float-assemble",
+    "language": "hindi",
+    "coveredAt75": 0.0008006405124099279,
+    "coveredAtEnd": 0.005604483586869495
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "rose-hearts",
+    "effect": "rise-up",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "rose-hearts",
+    "effect": "spiral-formation",
+    "language": "mixed",
+    "coveredAt75": 0.0005574136008918618,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "rose-hearts",
+    "effect": "fade-in",
+    "language": "hindi",
+    "coveredAt75": 0.0040032025620496394,
+    "coveredAtEnd": 0.006405124099279423
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "love-particles",
+    "effect": "float-assemble",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "love-particles",
+    "effect": "spiral-formation",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "love-particles",
+    "effect": "explosion-reveal",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "romantic-hearts",
+    "style": "love-particles",
+    "effect": "fade-in",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0.002707581227436823
+  },
+  {
+    "category": "butterflies",
+    "style": "colorful-butterflies",
+    "effect": "fly-formation",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "colorful-butterflies",
+    "effect": "float-assemble",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "colorful-butterflies",
+    "effect": "spiral-formation",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "colorful-butterflies",
+    "effect": "fade-in",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "golden-butterflies",
+    "effect": "fly-formation",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "golden-butterflies",
+    "effect": "float-assemble",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "golden-butterflies",
+    "effect": "rise-up",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "fairy-wings",
+    "effect": "fade-in",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0.0016012810248198558
+  },
+  {
+    "category": "butterflies",
+    "style": "fairy-wings",
+    "effect": "spiral-formation",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "fairy-wings",
+    "effect": "float-assemble",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "butterfly-swarm",
+    "effect": "fly-formation",
+    "language": "hindi",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "butterfly-swarm",
+    "effect": "spiral-formation",
+    "language": "english",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  },
+  {
+    "category": "butterflies",
+    "style": "butterfly-swarm",
+    "effect": "explosion-reveal",
+    "language": "mixed",
+    "coveredAt75": 0,
+    "coveredAtEnd": 0
+  }
+]

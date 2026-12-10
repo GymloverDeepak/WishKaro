@@ -42,10 +42,42 @@ window.__t = {
   pressed(text) {
     return [...document.querySelectorAll('button')].find((b) => b.textContent.trim() === text)?.getAttribute('aria-pressed') === 'true'
   },
-  /** Preview canvas ink, in 1080 × 1920 output coordinates. */
+  engine() {
+    return document.querySelector('figure canvas').__wishkaroEngine
+  },
+  /**
+   * The live preview scene's message layer alone (particles excluded), at its
+   * settled state and preview resolution, in 1080 × 1920 output coordinates.
+   * This is exactly what the scene draws for the text, from the same sprites.
+   */
   ink(threshold = 8) {
-    const c = document.querySelector('figure canvas'), scale = c.width / 1080
+    const preview = document.querySelector('figure canvas'), scale = preview.width / 1080
+    const text = this.engine()?.scene?.debug?.text
+    const c = document.createElement('canvas')
+    c.width = preview.width
+    c.height = preview.height
+    const ctx = c.getContext('2d', { willReadFrequently: true })
+    if (text) {
+      text.update(1e6) // settled (the scene re-updates it on its next frame)
+      ctx.setTransform(scale, 0, 0, scale, 0, 0)
+      text.draw(ctx, { s: scale, e: 0, f: 0 })
+    }
+    return this.measure(ctx, scale, threshold)
+  },
+  /** Whole preview canvas: fully transparent share and a content signature. */
+  frame() {
+    const c = document.querySelector('figure canvas')
     const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data
+    let zero = 0, sum = 0
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] === 0) zero++
+      sum = (sum + d[i] * 3 + d[i + 1] * 5 + d[i + 2] * 7 + d[i + 3] * 11) % 2147483647
+    }
+    return { transparentShare: zero / (d.length / 4), signature: sum }
+  },
+  measure(ctx, scale, threshold) {
+    const c = ctx.canvas
+    const d = ctx.getImageData(0, 0, c.width, c.height).data
     let minX = 1e9, minY = 1e9, maxX = -1, maxY = -1, count = 0, maxAlpha = 0, sum = 0
     for (let i = 0; i < d.length; i += 4) {
       sum = (sum + d[i] * 3 + d[i + 1] * 5 + d[i + 2] * 7 + d[i + 3] * 11) % 2147483647
@@ -239,16 +271,67 @@ export async function runUiTests(page, baseUrl, saveScreenshot) {
   }
   check('After folding back, the Text tab is still selected', await E(`__t.visible(document.getElementById('section-text'))`))
 
-  // Static preview is not redrawn every frame.
-  const draws = await E(`(async () => {
-    const proto = CanvasRenderingContext2D.prototype, original = proto.fillText
-    let calls = 0
-    proto.fillText = function (...args) { calls++; return original.apply(this, args) }
-    await new Promise((r) => setTimeout(r, 1500))
-    proto.fillText = original
-    return calls
-  })()`)
-  check('Static preview: no canvas text redraws while idle (playing)', draws === 0, `${draws} fillText calls in 1.5 s`)
+  // --- Real animation in the live preview ---------------------------------
+  const sig = async () => (await E('__t.frame()')).signature
+  const s1 = await sig()
+  await page.sleep(400)
+  check('Preview is animated: canvas frames change while playing', (await sig()) !== s1)
+  check('Transparent preview keeps real alpha (no painted background)', (await E('__t.frame()')).transparentShare > 0.05)
+
+  await E(`__t.click('Pause preview')`)
+  await page.sleep(100)
+  const p1 = await sig()
+  await page.sleep(700)
+  check('Pause freezes the canvas (no frames rendered)', (await sig()) === p1)
+  await E(`__t.click('Play preview')`)
+  await page.sleep(1200)
+  await E(`__t.click('Replay from start')`)
+  await page.sleep(50)
+  check('Replay restarts the timeline', (await E('__t.engine().scene.debug.text.settled')) === false)
+
+  await E(`__t.click('Animation')`)
+  await E(`__t.setValue(__t.byLabel('Animation category'), 'butterflies')`)
+  await settle()
+  check('Changing category swaps in a new animated scene', (await E(`__t.engine().scene.debug.systems`)) > 0 && (await E(`__t.byLabel('Visual style').value`)) === 'colorful-butterflies')
+
+  // Rendering pauses while the preview is scrolled out of view (battery).
+  // A temporary spacer guarantees enough page to scroll the preview fully away.
+  await E(`document.body.append(Object.assign(document.createElement('div'), { id: '__spacer', style: 'height: 3000px' }))`)
+  await E(`window.scrollTo(0, document.documentElement.scrollHeight)`)
+  await page.sleep(500)
+  const offscreen = await E(`document.querySelector('figure canvas').getBoundingClientRect().bottom < 0`)
+  const hidden1 = await sig()
+  await page.sleep(500)
+  check('Scrolled out of view: rendering suspended', offscreen && (await E('__t.engine().isSuspended')) && (await sig()) === hidden1)
+  await E(`document.getElementById('__spacer').remove()`)
+  await E(`window.scrollTo(0, 0)`)
+  await page.sleep(500)
+  const back1 = await sig()
+  await page.sleep(300)
+  check('Scrolled back: rendering resumes, play state kept', !(await E('__t.engine().isSuspended')) && (await E('__t.engine().isPlaying')) && (await sig()) !== back1)
+
+  // Memory: cycling through every style repeatedly must not grow the heap.
+  const cycle = async () => {
+    for (const category of await E(`[...__t.byLabel('Animation category').options].map((o) => o.value)`)) {
+      await E(`__t.setValue(__t.byLabel('Animation category'), '${category}')`)
+      for (const style of await E(`[...__t.byLabel('Visual style').options].map((o) => o.value)`)) {
+        await E(`__t.setValue(__t.byLabel('Visual style'), '${style}')`)
+        await page.sleep(40)
+      }
+    }
+  }
+  const heap = async () => {
+    await page.send('HeapProfiler.collectGarbage')
+    await page.sleep(200)
+    return (await page.send('Runtime.getHeapUsage')).usedSize / 1048576
+  }
+  await cycle()
+  const heapA = await heap()
+  for (let i = 0; i < 3; i++) await cycle()
+  const heapB = await heap()
+  check('No memory leak: heap stable after 3 more cycles through all 37 styles', heapB - heapA < 15, `${heapA.toFixed(1)} MB → ${heapB.toFixed(1)} MB`)
+  await E(`__t.setValue(__t.byLabel('Animation category'), 'fireworks')`)
+  await E(`__t.click('Text')`)
 
   // Persistence and invalid saved settings.
   await settle()

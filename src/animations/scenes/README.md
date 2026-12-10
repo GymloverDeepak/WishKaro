@@ -1,13 +1,16 @@
 # Scenes
 
-One file (or folder) per animation type. Each exports a `createXxxScene(options)`
-factory that returns an object implementing the Scene contract in
-[`../engine/scene.js`](../engine/scene.js), then registers it in
-[`../registry.js`](../registry.js).
+Animated styles are built by `core/celebrationScene.js` from the style
+definitions in each category folder (`../fireworks/`, `../balloons/`, …); see
+[docs/ARCHITECTURE.md](../../../docs/ARCHITECTURE.md#4-animation-engine).
 
-Rules:
+This folder only holds `staticPreview.js`, the text-only fallback scene used
+for any style without an animated definition.
+
+Rules for every scene:
 
 - Draw in logical coordinates (1080 × 1920). Never read `canvas.width`.
-- Keep scenes deterministic: use a seeded RNG, not `Math.random()`, so the video
-  export matches the preview frame-for-frame.
-- No React, no DOM access. Scenes must run on any 2D canvas context.
+- Be deterministic: use the seeded `env.rng`, never `Math.random()`, so video
+  export matches the preview frame for frame.
+- No React, no DOM access: scenes must run on any 2D canvas context (including
+  an OffscreenCanvas in an export worker).
