@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">FireText</string>
+    <string name="title_activity_main">FireText</string>
+    <string name="package_name">com.firetext.celebrationmaker</string>
+    <string name="custom_url_scheme">com.firetext.celebrationmaker</string>
+</resources>

@@ -1,0 +1,8 @@
+{
+  "appId": "com.firetext.celebrationmaker",
+  "appName": "FireText",
+  "webDir": "dist",
+  "android": {
+    "backgroundColor": "#07060d"
+  }
+}

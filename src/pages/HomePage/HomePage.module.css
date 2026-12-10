@@ -1,0 +1,52 @@
+.layout {
+  display: grid;
+  gap: var(--space-8);
+  justify-items: center;
+  padding-top: var(--space-4);
+}
+
+.intro {
+  display: grid;
+  gap: var(--space-3);
+  max-width: 34rem;
+  text-align: center;
+}
+
+.title {
+  font-size: var(--text-xl);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.highlight {
+  background: var(--gradient-brand);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  color: var(--color-text-muted);
+  font-size: var(--text-lg);
+}
+
+/* Desktop and landscape phones: controls on the left, portrait preview on
+   the right. Stacking in landscape would push the preview below the fold. */
+@media (min-width: 900px), (orientation: landscape) and (min-width: 600px) {
+  .layout {
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    justify-items: stretch;
+    gap: var(--space-8);
+  }
+
+  .intro {
+    text-align: left;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 600px) {
+  .layout {
+    padding-top: var(--space-8);
+  }
+}
