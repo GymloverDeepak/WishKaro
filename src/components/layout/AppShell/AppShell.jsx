@@ -1,14 +1,16 @@
-import { APP_NAME } from '@/config/env'
+import { AppFooter } from '@/components/layout/AppFooter'
 import styles from './AppShell.module.css'
 
-export function AppShell({ children }) {
+/**
+ * Page frame: sticky header, main content, footer.
+ * @param {{ header: import('react').ReactNode, children: import('react').ReactNode }} props
+ */
+export function AppShell({ header, children }) {
   return (
     <div className={styles.shell}>
-      <header className={styles.header}>
-        <span className={styles.logo} aria-hidden="true" />
-        <span className={styles.brand}>{APP_NAME}</span>
-      </header>
+      {header}
       <main className={styles.main}>{children}</main>
+      <AppFooter />
     </div>
   )
 }

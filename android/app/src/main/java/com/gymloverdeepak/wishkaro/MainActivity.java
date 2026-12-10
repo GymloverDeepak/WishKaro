@@ -1,4 +1,4 @@
-package com.firetext.celebrationmaker;
+package com.gymloverdeepak.wishkaro;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

@@ -1,15 +1,25 @@
+/* Width comes from the parent; the 9:16 ratio and --stage-max-height
+   (set by the page layout) keep the whole frame on screen. */
 .stage {
   position: relative;
-  margin: 0;
-  width: 100%;
-  /* Fit the 9:16 frame within the viewport height minus header/padding. */
-  max-width: min(420px, calc((100dvh - 7rem) * 9 / 16));
+  width: min(100%, calc(var(--stage-max-height, 640px) * 9 / 16));
   aspect-ratio: 9 / 16;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  container: stage / inline-size;
+  margin: 0 auto;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-xl);
   overflow: hidden;
-  box-shadow: var(--shadow-lg);
-  background: var(--color-bg);
+  background: #05070f;
+  box-shadow:
+    var(--shadow-lg),
+    0 0 0 6px rgba(139, 92, 246, 0.06),
+    0 0 60px -20px var(--color-purple-glow);
+}
+
+/* Checkerboard shows through where the frame is transparent. */
+.transparent {
+  background:
+    repeating-conic-gradient(#2a2f45 0% 25%, #1b1f31 0% 50%) 0 0 / 20px 20px;
 }
 
 .canvas {
@@ -17,15 +27,82 @@
   height: 100%;
 }
 
+.topBar {
+  position: absolute;
+  inset: var(--space-3) var(--space-3) auto;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 5px 10px;
+  border: 1px solid rgba(245, 196, 81, 0.35);
+  border-radius: var(--radius-full);
+  background: rgba(8, 11, 23, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--color-gold-soft);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+}
+
+.badge svg {
+  flex: none;
+}
+
+/* The long form only where the frame is wide enough to show it whole. */
+.badgeMore {
+  display: none;
+}
+
+@container stage (min-width: 300px) {
+  .badgeMore {
+    display: inline;
+  }
+}
+
 .caption {
   position: absolute;
-  right: var(--space-3);
-  bottom: var(--space-3);
-  padding: var(--space-1) var(--space-2);
-  border-radius: var(--radius-sm);
-  background: rgba(0, 0, 0, 0.45);
+  inset: auto var(--space-3) var(--space-3);
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  pointer-events: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.chip {
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(8, 11, 23, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--color-text);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.size {
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: rgba(8, 11, 23, 0.6);
   color: var(--color-text-muted);
-  font-size: 0.75rem;
+  font-size: 0.625rem;
   font-variant-numeric: tabular-nums;
-  backdrop-filter: blur(6px);
+  letter-spacing: 0.04em;
 }

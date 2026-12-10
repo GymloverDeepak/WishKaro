@@ -1,4 +1,4 @@
-package com.getcapacitor.myapp;
+package com.gymloverdeepak.wishkaro;
 
 import static org.junit.Assert.*;
 

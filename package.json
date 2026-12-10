@@ -1,8 +1,8 @@
 {
-  "name": "firetext",
+  "name": "wishkaro",
   "private": true,
   "version": "0.1.0",
-  "description": "FireText – Celebration Maker: animated fireworks text with HD MP4 and transparent WebM export (web + Android).",
+  "description": "WishKaro – Celebration Maker: animated celebration text with HD MP4 and transparent WebM export (web + Android).",
   "type": "module",
   "engines": {
     "node": ">=20.19"
@@ -24,6 +24,8 @@
     "@capacitor/core": "^9.1.1",
     "@capacitor/filesystem": "^9.0.0",
     "@capacitor/share": "^9.0.2",
+    "@fontsource-variable/outfit": "^5.3.1",
+    "lucide-react": "^1.89.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

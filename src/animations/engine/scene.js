@@ -1,3 +1,5 @@
+import { drawBackground } from './background'
+
 /**
  * Scene contract shared by every animation type.
  *
@@ -13,11 +15,12 @@
  *
  * @typedef {Object} Scene
  * @property {(size: SceneSize) => void} setup
- *   Called once before the first frame (and again after a resize/reset).
+ *   Called once before the first frame, and again on replay/loop.
  * @property {(dt: number, elapsed: number) => void} update
  *   Advance simulation by `dt` seconds; `elapsed` is total seconds since setup.
+ *   `dt` is 0 for redraws while paused.
  * @property {(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, size: SceneSize) => void} render
- *   Draw the current state. The background is already cleared by the engine.
+ *   Draw the current state. The background is already drawn by the engine.
  * @property {() => void} [dispose]
  *   Release any resources (offscreen canvases, cached gradients, …).
  */
@@ -28,16 +31,11 @@
  *
  * @param {CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D} ctx
  * @param {Scene | null} scene
- * @param {{ dt: number, elapsed: number, size: SceneSize, background: string | null }} frame
- *   `background: null` clears to fully transparent (for alpha video export).
+ * @param {{ dt: number, elapsed: number, size: SceneSize, background: import('./background').Background }} frame
+ *   `background: null` renders fully transparent (for alpha video export).
  */
 export function drawFrame(ctx, scene, { dt, elapsed, size, background }) {
-  if (background === null) {
-    ctx.clearRect(0, 0, size.width, size.height)
-  } else {
-    ctx.fillStyle = background
-    ctx.fillRect(0, 0, size.width, size.height)
-  }
+  drawBackground(ctx, background, size)
 
   if (!scene) return
   scene.update(dt, elapsed)

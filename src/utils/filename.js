@@ -2,7 +2,7 @@ const MAX_SLUG_LENGTH = 40
 
 /**
  * Build a filesystem-safe export filename from the user's message,
- * e.g. ("Happy Birthday, Asha!", "mp4") → "firetext-happy-birthday-asha-20261210-142233.mp4".
+ * e.g. ("Happy Birthday, Asha!", "mp4") → "wishkaro-happy-birthday-asha-20261210-142233.mp4".
  *
  * @param {string} message
  * @param {string} extension without the dot, e.g. 'mp4' or 'webm'
@@ -23,5 +23,5 @@ export function buildExportFilename(message, extension, date = new Date()) {
     `${date.getFullYear()}${pad(date.getMonth() + 1)}${pad(date.getDate())}` +
     `-${pad(date.getHours())}${pad(date.getMinutes())}${pad(date.getSeconds())}`
 
-  return `${['firetext', slug, stamp].filter(Boolean).join('-')}.${extension}`
+  return `${['wishkaro', slug, stamp].filter(Boolean).join('-')}.${extension}`
 }

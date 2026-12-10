@@ -25,9 +25,10 @@ function createRenderCanvas(width, height) {
  * @param {{
  *   fps: number,
  *   durationSeconds: number,
+ *   speed?: number,
  *   width?: number,
  *   height?: number,
- *   background?: string | null,
+ *   background?: import('./background').Background,
  *   signal?: AbortSignal,
  *   onFrame: (
  *     canvas: OffscreenCanvas | HTMLCanvasElement,
@@ -37,13 +38,24 @@ function createRenderCanvas(width, height) {
  */
 export async function renderFrames(
   scene,
-  { fps, durationSeconds, width = OUTPUT_WIDTH, height = OUTPUT_HEIGHT, background = '#07060d', signal, onFrame },
+  {
+    fps,
+    durationSeconds,
+    speed = 1,
+    width = OUTPUT_WIDTH,
+    height = OUTPUT_HEIGHT,
+    background = '#07060d',
+    signal,
+    onFrame,
+  },
 ) {
   const canvas = createRenderCanvas(width, height)
   const ctx = canvas.getContext('2d', { alpha: background === null })
   const size = { width, height }
   const total = Math.max(1, Math.round(fps * durationSeconds))
-  const dt = 1 / fps
+  // Same timing model as the preview: `durationSeconds` is the video length,
+  // `speed` scales how much animation time each frame advances.
+  const dt = speed / fps
   const durationUs = Math.round(1e6 / fps)
 
   scene.setup(size)

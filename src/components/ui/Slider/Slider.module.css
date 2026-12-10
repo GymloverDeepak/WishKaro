@@ -1,0 +1,89 @@
+.field {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+.value {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-gold);
+}
+
+/* The input itself is the full 44px touch target; the visible track is thin. */
+.range {
+  --track-height: 6px;
+  --thumb-size: 22px;
+  appearance: none;
+  width: 100%;
+  height: var(--touch-target);
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.range::-webkit-slider-runnable-track {
+  height: var(--track-height);
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--color-purple), var(--color-gold)) 0 / var(--fill) 100% no-repeat,
+    var(--color-surface-hover);
+}
+
+.range::-moz-range-track {
+  height: var(--track-height);
+  border-radius: var(--radius-full);
+  background: var(--color-surface-hover);
+}
+
+.range::-moz-range-progress {
+  height: var(--track-height);
+  border-radius: var(--radius-full);
+  background: linear-gradient(90deg, var(--color-purple), var(--color-gold));
+}
+
+.range::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  margin-top: calc((var(--track-height) - var(--thumb-size)) / 2);
+  border: 3px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-gold-soft);
+  box-shadow: 0 0 0 1px rgba(245, 196, 81, 0.5), 0 4px 12px rgba(0, 0, 0, 0.5);
+  transition: transform var(--duration-fast) var(--ease-out);
+}
+
+.range::-moz-range-thumb {
+  width: var(--thumb-size);
+  height: var(--thumb-size);
+  border: 3px solid var(--color-bg);
+  border-radius: 50%;
+  background: var(--color-gold-soft);
+}
+
+.range:active::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.range:focus-visible {
+  outline: none;
+}
+
+.range:focus-visible::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px var(--color-purple-glow);
+}

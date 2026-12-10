@@ -12,8 +12,13 @@ const supportChecks = {
   [WEBM_ALPHA_FORMAT.id]: isWebmAlphaSupported,
 }
 
+export const getExportFormat = (formatId) => EXPORT_FORMATS.find((format) => format.id === formatId) ?? null
+
+/** Whether this device can encode the given format. */
+export const isFormatSupported = (formatId) => supportChecks[formatId]?.() ?? Promise.resolve(false)
+
 /** Formats this device can encode, in display order. */
 export async function getSupportedExportFormats() {
-  const results = await Promise.all(EXPORT_FORMATS.map((format) => supportChecks[format.id]()))
+  const results = await Promise.all(EXPORT_FORMATS.map((format) => isFormatSupported(format.id)))
   return EXPORT_FORMATS.filter((_, i) => results[i])
 }

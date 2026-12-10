@@ -1,29 +1,48 @@
-import { useRef } from 'react'
+import { Info } from 'lucide-react'
 import { OUTPUT_HEIGHT, OUTPUT_WIDTH } from '@/config/output'
-import { useAnimationEngine } from '@/hooks/useAnimationEngine'
 import styles from './CanvasStage.module.css'
 
-// Preview renders at half resolution; export always uses full 1080 × 1920.
-const PREVIEW_PIXEL_SCALE = 0.5
-
 /**
- * Portrait 9:16 preview surface. Renders `scene` through the shared engine;
- * with no scene it shows the empty stage.
+ * Portrait 9:16 preview surface. The canvas is driven by the engine via
+ * `canvasRef` (see useAnimationEngine); everything else here is a DOM
+ * overlay and never appears in exported video.
+ *
+ * @param {{
+ *   canvasRef: import('react').RefObject<HTMLCanvasElement>,
+ *   transparent: boolean,
+ *   isStaticPreview: boolean,
+ *   summary: string[],
+ *   label: string,
+ * }} props
  */
-export function CanvasStage({ scene = null, label }) {
-  const canvasRef = useRef(null)
-  useAnimationEngine(canvasRef, scene, { pixelScale: PREVIEW_PIXEL_SCALE })
-
+export function CanvasStage({ canvasRef, transparent, isStaticPreview, summary, label }) {
   return (
-    <figure className={styles.stage}>
-      <canvas
-        ref={canvasRef}
-        className={styles.canvas}
-        role="img"
-        aria-label={label ?? 'Animation preview'}
-      />
+    <figure className={[styles.stage, transparent && styles.transparent].filter(Boolean).join(' ')}>
+      <canvas ref={canvasRef} className={styles.canvas} role="img" aria-label={label} />
+
+      <div className={styles.topBar}>
+        {isStaticPreview && (
+          <span className={styles.badge} title="Animations arrive in a later phase">
+            <Info size={14} aria-hidden />
+            <span>
+              Static preview<span className={styles.badgeMore}> · animation coming soon</span>
+            </span>
+          </span>
+        )}
+      </div>
+
       <figcaption className={styles.caption}>
-        {OUTPUT_WIDTH} × {OUTPUT_HEIGHT}
+        <span className={styles.chips}>
+          {summary.map((item) => (
+            <span key={item} className={styles.chip}>
+              {item}
+            </span>
+          ))}
+        </span>
+        <span className={styles.size}>
+          {OUTPUT_WIDTH} × {OUTPUT_HEIGHT}
+          {transparent && ' · transparent'}
+        </span>
       </figcaption>
     </figure>
   )

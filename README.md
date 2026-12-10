@@ -1,7 +1,8 @@
-# FireText – Celebration Maker
+# WishKaro – Celebration Maker
 
-Turn any message into animated fireworks text, preview it live, and export it as an
-HD portrait video (1080 × 1920) to download, save to the gallery, or share:
+Turn any message into an animated celebration (fireworks, balloons, glitter, neon,
+hearts and more), preview it live, and export it as an HD portrait video
+(1080 × 1920) to download, save to the gallery, or share:
 
 - **MP4 (H.264)** plays everywhere: gallery, WhatsApp, Instagram.
 - **Transparent WebM (VP9 + alpha)** is for overlaying in video editors.
@@ -9,10 +10,11 @@ HD portrait video (1080 × 1920) to download, save to the gallery, or share:
 One React codebase runs on the **web** (deployed on Vercel) and on **Android**
 (packaged with Capacitor). There is no separate native UI.
 
-> **Status:** Phase 1.1, project foundation. The animation engine, export format
-> definitions and capability checks, and share services are in place. Video exporters,
-> the export worker, the Android gallery plugin, animation scenes and the editor UI
-> ship in later phases. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+> **Status:** Phase 2, editor UI. The full responsive editor works: message, the
+> animation catalogue (8 categories, 37 styles, 8 effects), customization, preview
+> playback and export settings. The preview is a clearly labelled **static** text
+> preview until the animation renderers exist. Export buttons stay disabled until the
+> exporters ship. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
@@ -24,6 +26,7 @@ One React codebase runs on the **web** (deployed on Vercel) and on **Android**
 | Build tool         | Vite 8                                                    |
 | Rendering          | HTML5 Canvas 2D                                           |
 | Styling            | CSS3: global design tokens + CSS Modules per component    |
+| Icons / font       | `lucide-react` (tree-shaken), Outfit via `@fontsource-variable` (self-hosted, works offline in the APK) |
 | Video encoding     | WebCodecs `VideoEncoder` in a Web Worker (planned)        |
 | Android            | Capacitor 9 (`@capacitor/android`)                        |
 | Native file/share  | `@capacitor/filesystem`, `@capacitor/share`               |
@@ -73,11 +76,13 @@ APK output: `android/app/build/outputs/apk/<debug|release>/`.
 src/
   animations/          Animation engine (framework-agnostic, no React)
     engine/
-      AnimationEngine.js   Real-time render loop for the preview canvas
+      AnimationEngine.js   Preview loop: play/pause/replay, speed, looping timeline
       renderFrames.js      Deterministic fixed-timestep off-screen rendering for export
+      background.js        Color / gradient / image / transparent frame backgrounds
       scene.js             Scene contract + shared drawFrame()
-    scenes/              One module per animation type (later phases)
-    registry.js          Catalogue of animation types
+    scenes/              One module per animation type (staticPreview.js for now)
+    text/layoutText.js   Wrap + auto-fit message text on canvas
+    registry.js          Catalogue: categories → visual styles → compatible effects
     index.js             Public API: import from '@/animations'
   export/              Video export layer
     mp4/                 MP4 / H.264 format + encoder config + support check
@@ -85,14 +90,20 @@ src/
     encoderSupport.js    Shared WebCodecs config + capability detection
     index.js             Public API: import from '@/export'
   components/          Reusable UI, one folder per component
-    layout/AppShell/
-    stage/CanvasStage/   9:16 preview surface bound to the engine
-    ui/Button/
-  pages/               Route-level screens (HomePage)
-  hooks/               React hooks (useAnimationEngine)
-  services/            Platform integration: download, share, native cache, platform detection
+    brand/               BrandLogo
+    layout/              AppShell, AppHeader, AppFooter, SectionTabs
+    editor/              MessageEditor, AnimationCategorySelect, VisualStyleSelect,
+                         AnimationEffectSelect, CustomizationPanel (+ BackgroundPicker)
+    stage/               CanvasStage (9:16 preview), PreviewControls
+    export/              ExportSettings, ExportButton
+    settings/            SettingsDialog
+    ui/                  Button, Card, Select, Slider, SegmentedControl, ColorField
+  pages/               Route-level screens (HomePage wires state → components)
+  state/               editorState.js: pure reducer, selection invariants, persistence
+  hooks/               useEditorState, useAnimationEngine, useExportSupport, usePreviewQuality
+  services/            Platform integration: download, share, native cache, image decoding
   utils/               Pure helpers (seeded RNG, filenames, blob encoding)
-  config/              Env access + output format constants
+  config/              Env, brand/credits, editor limits, backgrounds, fonts, output format
   styles/              tokens.css (design tokens), base.css (reset), index.css
   assets/              Bundled static assets
 public/                Files served as-is (favicon)
@@ -133,7 +144,7 @@ Copy `.env.example` to `.env.local` (git-ignored).
 
 | Variable               | Purpose                                     |
 | ---------------------- | ------------------------------------------- |
-| `VITE_APP_NAME`        | Display name used in the UI and share text  |
+| `VITE_APP_NAME`        | Brand name used in share text and metadata (the header wordmark is designed artwork for "WishKaro") |
 | `VITE_PUBLIC_SITE_URL` | Public web URL appended to share text       |
 
 All `VITE_*` values are compiled into the web bundle **and the APK**. Never put
@@ -148,8 +159,14 @@ npm run cap:sync      # after every web change you want in the app
 npm run cap:open      # build/run from Android Studio
 ```
 
-- App ID: `com.firetext.celebrationmaker`, name: **FireText**
+- Display name: **WishKaro**. App ID / Java package: `com.gymloverdeepak.wishkaro`.
+  The app ID is permanent once the app is published on Google Play.
 - Min SDK 26, target/compile SDK 37 (Capacitor 9 defaults, see `android/variables.gradle`)
+- Foldables (primary test device: Samsung Galaxy Z Fold6): the activity handles
+  `screenSize|smallestScreenSize|screenLayout|density` changes itself, so folding,
+  unfolding and rotating never restart the app. The layout adapts purely in CSS by width
+  and aspect ratio (stacked on the cover screen, split on the inner screen). The editor
+  draft is also saved locally in case Android discards the app in the background.
 - Gradle must run on **JDK 21**. Set `JAVA_HOME` to a JDK 21 install, or in Android
   Studio choose *Settings → Build Tools → Gradle → Gradle JDK*.
 
@@ -179,5 +196,12 @@ See [SECURITY.md](SECURITY.md) for secret-handling rules and the reviewed
 
 ## Roadmap
 
-Planned animation types: Fireworks Explosion, Golden Sparkles, Celebration Crackers,
-Heart Fireworks, Neon Text, Birthday, Anniversary, Christmas, Congratulations.
+Animation catalogue (renderers ship in upcoming phases; the full list lives in
+`src/animations/registry.js`): Fireworks, Balloons, Clouds, Nature, Golden Glitter,
+Neon Lights, Romantic Hearts and Butterflies, each with several visual styles and
+compatible effects (Float & Assemble, Fly In Formation, Pop Reveal, Rise Up, Spiral
+Formation, Explosion Reveal, Fade In, Zoom Reveal).
+
+---
+
+Design by **Gymlover Deepak** · [dksingh7010@gmail.com](mailto:dksingh7010@gmail.com) · [+91 9812087010](tel:+919812087010)

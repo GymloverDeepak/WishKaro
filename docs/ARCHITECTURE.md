@@ -1,4 +1,4 @@
-# FireText architecture: export, performance and Android storage
+# WishKaro architecture: export, performance and Android storage
 
 Status: **plan**. The engine (`src/animations`), format definitions and capability
 checks (`src/export`), and share/cache services (`src/services`) exist. The video
@@ -111,7 +111,7 @@ Capacitor's Filesystem plugin can't insert into MediaStore, so this needs a smal
 dependency):
 
 ```
-android/app/src/main/java/com/firetext/celebrationmaker/GallerySaverPlugin.java
+android/app/src/main/java/com/gymloverdeepak/wishkaro/GallerySaverPlugin.java
 src/services/galleryService.js   → registerPlugin('GallerySaver')
 ```
 
@@ -123,8 +123,8 @@ way the video crosses the bridge only once.
 
 | Android        | How the plugin writes                                                                                  | Permission |
 | -------------- | ------------------------------------------------------------------------------------------------------ | ---------- |
-| 10+ (API 29+)  | `MediaStore.Video` insert with `RELATIVE_PATH = Movies/FireText`, `IS_PENDING = 1` → copy → `IS_PENDING = 0` | **None** |
-| 8–9 (API 26–28)| Write to `Movies/FireText/` and index it with `MediaScannerConnection.scanFile`                        | `WRITE_EXTERNAL_STORAGE`, `maxSdkVersion="28"`, requested at runtime only on these versions |
+| 10+ (API 29+)  | `MediaStore.Video` insert with `RELATIVE_PATH = Movies/WishKaro`, `IS_PENDING = 1` → copy → `IS_PENDING = 0` | **None** |
+| 8–9 (API 26–28)| Write to `Movies/WishKaro/` and index it with `MediaScannerConnection.scanFile`                        | `WRITE_EXTERNAL_STORAGE`, `maxSdkVersion="28"`, requested at runtime only on these versions |
 
 Manifest additions when the plugin lands:
 
@@ -139,7 +139,7 @@ Deliberately **not** requested:
 - `requestLegacyExternalStorage`: ignored at our target SDK.
 
 Notes:
-- MP4 is the gallery format. Transparent WebM also saves to `Movies/FireText`,
+- MP4 is the gallery format. Transparent WebM also saves to `Movies/WishKaro`,
   but gallery apps show its transparent areas as black. The UI should say so.
 - If the user denies permission on API 26–28, offer sharing instead.
 

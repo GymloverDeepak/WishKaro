@@ -5,7 +5,14 @@ import { drawFrame } from './scene'
 const MAX_FRAME_DT = 1 / 20
 
 /**
- * Real-time renderer that drives a Scene on a visible canvas.
+ * @typedef {{ isPlaying: boolean, time: number, duration: number }} PlaybackState
+ *   `time` and `duration` are video-timeline seconds. The scene sees
+ *   `time × speed`, so speed changes how fast it plays, not the video length.
+ */
+
+/**
+ * Real-time renderer that drives a Scene on a visible canvas, with
+ * play / pause / replay, a playback speed and a looping timeline.
  *
  * The canvas backing store is `logical size × pixelScale`; scenes always
  * draw in logical coordinates. Use pixelScale < 1 to make the preview
@@ -19,21 +26,30 @@ export class AnimationEngine {
   #scene = null
   #rafId = 0
   #lastTimestamp = 0
-  #elapsed = 0
+  #time = 0
+  #speed = 1
+  #loopDuration = Infinity
+  #listeners = new Set()
 
   /**
    * @param {HTMLCanvasElement} canvas
-   * @param {{ width?: number, height?: number, pixelScale?: number, background?: string }} [options]
+   * @param {{
+   *   width?: number,
+   *   height?: number,
+   *   pixelScale?: number,
+   *   background?: import('./background').Background,
+   * }} [options]
    */
   constructor(canvas, { width = OUTPUT_WIDTH, height = OUTPUT_HEIGHT, pixelScale = 1, background = '#07060d' } = {}) {
     this.#canvas = canvas
-    this.#ctx = canvas.getContext('2d', { alpha: false })
+    // Alpha so the transparent-background preview shows what WebM export keeps.
+    this.#ctx = canvas.getContext('2d', { alpha: true })
     this.#size = { width, height }
     this.#background = background
     this.setPixelScale(pixelScale)
   }
 
-  get isRunning() {
+  get isPlaying() {
     return this.#rafId !== 0
   }
 
@@ -41,31 +57,77 @@ export class AnimationEngine {
     this.#canvas.width = Math.round(this.#size.width * pixelScale)
     this.#canvas.height = Math.round(this.#size.height * pixelScale)
     this.#ctx.setTransform(pixelScale, 0, 0, pixelScale, 0, 0)
-    this.#renderStatic()
+    this.redraw()
   }
 
-  /** @param {import('./scene').Scene | null} scene */
+  /** @param {import('./background').Background} background */
+  setBackground(background) {
+    this.#background = background
+    this.redraw()
+  }
+
+  /** @param {number} speed animation rate, 1 = normal (does not change the timeline length) */
+  setSpeed(speed) {
+    this.#speed = speed
+  }
+
+  /** @param {number} seconds timeline length; playback loops back to 0 at the end */
+  setLoopDuration(seconds) {
+    this.#loopDuration = seconds
+    if (this.#time >= seconds) this.#rewind()
+    this.redraw()
+    this.#emit()
+  }
+
+  /** Replace the scene and restart the timeline. */
   setScene(scene) {
     this.#scene?.dispose?.()
     this.#scene = scene
-    this.#elapsed = 0
-    scene?.setup(this.#size)
-    this.#renderStatic()
+    this.#rewind()
+    this.redraw()
+    this.#emit()
   }
 
-  start() {
-    if (this.isRunning) return
+  play() {
+    if (this.isPlaying) return
     this.#lastTimestamp = performance.now()
     this.#rafId = requestAnimationFrame(this.#tick)
+    this.#emit()
   }
 
-  stop() {
+  pause() {
     cancelAnimationFrame(this.#rafId)
     this.#rafId = 0
+    this.#emit()
+  }
+
+  /** Restart the timeline from 0 and play. */
+  replay() {
+    this.#rewind()
+    this.redraw()
+    this.play()
+    this.#emit()
+  }
+
+  /** Repaint the current frame without advancing time (only needed while paused). */
+  redraw() {
+    if (this.isPlaying) return
+    this.#draw(0)
+  }
+
+  /**
+   * @param {(state: PlaybackState) => void} listener called on every frame and state change
+   * @returns {() => void} unsubscribe
+   */
+  subscribe(listener) {
+    this.#listeners.add(listener)
+    listener(this.#state())
+    return () => this.#listeners.delete(listener)
   }
 
   destroy() {
-    this.stop()
+    this.pause()
+    this.#listeners.clear()
     this.#scene?.dispose?.()
     this.#scene = null
   }
@@ -73,19 +135,38 @@ export class AnimationEngine {
   #tick = (timestamp) => {
     const dt = Math.min((timestamp - this.#lastTimestamp) / 1000, MAX_FRAME_DT)
     this.#lastTimestamp = timestamp
-    this.#elapsed += dt
-    drawFrame(this.#ctx, this.#scene, {
-      dt,
-      elapsed: this.#elapsed,
-      size: this.#size,
-      background: this.#background,
-    })
+    this.#time += dt
+    if (this.#time >= this.#loopDuration) {
+      this.#rewind()
+      this.#draw(0)
+    } else {
+      this.#draw(dt * this.#speed)
+    }
+    this.#emit()
     this.#rafId = requestAnimationFrame(this.#tick)
   }
 
-  // Paint the background while idle so the canvas is never transparent/stale.
-  #renderStatic() {
-    if (this.isRunning) return
-    drawFrame(this.#ctx, null, { dt: 0, elapsed: 0, size: this.#size, background: this.#background })
+  #rewind() {
+    this.#time = 0
+    this.#scene?.setup(this.#size)
+  }
+
+  #draw(dt) {
+    drawFrame(this.#ctx, this.#scene, {
+      dt,
+      elapsed: this.#time * this.#speed,
+      size: this.#size,
+      background: this.#background,
+    })
+  }
+
+  #state() {
+    return { isPlaying: this.isPlaying, time: this.#time, duration: this.#loopDuration }
+  }
+
+  #emit() {
+    if (this.#listeners.size === 0) return
+    const state = this.#state()
+    for (const listener of this.#listeners) listener(state)
   }
 }

@@ -1,8 +1,8 @@
 {
-  "appId": "com.firetext.celebrationmaker",
-  "appName": "FireText",
+  "appId": "com.gymloverdeepak.wishkaro",
+  "appName": "WishKaro",
   "webDir": "dist",
   "android": {
-    "backgroundColor": "#07060d"
+    "backgroundColor": "#080b17"
   }
 }

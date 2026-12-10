@@ -2,35 +2,10 @@
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding-top: var(--safe-top);
-  padding-bottom: var(--safe-bottom);
   background:
-    radial-gradient(60rem 40rem at 85% -10%, rgba(255, 122, 61, 0.12), transparent 60%),
-    radial-gradient(50rem 40rem at -10% 110%, rgba(255, 92, 138, 0.1), transparent 60%),
+    radial-gradient(70rem 45rem at 100% -10%, rgba(139, 92, 246, 0.16), transparent 60%),
+    radial-gradient(60rem 40rem at -15% 40%, rgba(245, 196, 81, 0.06), transparent 60%),
     var(--color-bg);
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  max-width: var(--content-max);
-  margin: 0 auto;
-  padding: var(--space-4);
-}
-
-.logo {
-  width: 28px;
-  height: 28px;
-  border-radius: var(--radius-sm);
-  background: var(--gradient-brand);
-  box-shadow: 0 0 24px rgba(255, 122, 61, 0.45);
-}
-
-.brand {
-  font-weight: 700;
-  letter-spacing: 0.01em;
 }
 
 .main {
@@ -38,5 +13,5 @@
   width: 100%;
   max-width: var(--content-max);
   margin: 0 auto;
-  padding: 0 var(--space-4) var(--space-8);
+  padding: var(--space-4) calc(var(--gutter) + var(--safe-right)) 0 calc(var(--gutter) + var(--safe-left));
 }

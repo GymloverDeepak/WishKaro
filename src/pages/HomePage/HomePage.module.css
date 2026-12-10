@@ -1,52 +1,116 @@
+/*
+ * Layout modes are chosen by width AND aspect ratio, never by device:
+ *  - Stacked: narrow/tall screens (phones, Fold6 cover screen). Preview on
+ *    top, one editor panel at a time behind section tabs.
+ *  - Split:   near-square or wide screens (Fold6 inner screen, tablets,
+ *    landscape). Sticky preview on the left, all panels on the right.
+ *  - Wide:    large desktops. Panels on both sides of the preview.
+ * Everything is CSS, so folding/unfolding or rotating re-lays out live
+ * without touching React state (the message and settings are preserved).
+ */
+
 .layout {
+  --sticky-top: calc(var(--header-height) + var(--safe-top));
+  --stage-max-height: clamp(240px, 50dvh, 620px);
   display: grid;
-  gap: var(--space-8);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.previewArea {
+  display: grid;
   justify-items: center;
-  padding-top: var(--space-4);
-}
-
-.intro {
-  display: grid;
   gap: var(--space-3);
-  max-width: 34rem;
-  text-align: center;
+  min-width: 0;
 }
 
-.title {
-  font-size: var(--text-xl);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+/* Keep the controls as wide as the frame they control. */
+.previewArea > :last-child {
+  width: min(100%, max(320px, calc(var(--stage-max-height) * 9 / 16)));
 }
 
-.highlight {
-  background: var(--gradient-brand);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+.tabs {
+  position: sticky;
+  top: calc(var(--sticky-top) + var(--space-2));
+  z-index: 10;
 }
 
-.lead {
-  color: var(--color-text-muted);
-  font-size: var(--text-lg);
+.panel {
+  /* Land below the sticky header + tabs when scrolled into view. */
+  scroll-margin-top: calc(var(--sticky-top) + 80px);
 }
 
-/* Desktop and landscape phones: controls on the left, portrait preview on
-   the right. Stacking in landscape would push the preview below the fold. */
-@media (min-width: 900px), (orientation: landscape) and (min-width: 600px) {
+.panel[data-active='false'] {
+  display: none;
+}
+
+/* ---------- Split: preview left, controls right ---------- */
+@media (min-width: 768px), (min-width: 600px) and (min-aspect-ratio: 3/4) {
   .layout {
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    justify-items: stretch;
-    gap: var(--space-8);
+    --stage-max-height: max(280px, calc(100dvh - var(--sticky-top) - 150px));
+    grid-template-columns: minmax(240px, 5fr) minmax(300px, 6fr);
+    grid-template-areas:
+      'preview message'
+      'preview animation'
+      'preview customize'
+      'preview export';
+    align-items: start;
+    column-gap: var(--space-6);
   }
 
-  .intro {
-    text-align: left;
+  .previewArea {
+    grid-area: preview;
+  }
+
+  .tabs {
+    display: none;
+  }
+
+  .panel[data-active] {
+    display: block;
+  }
+
+  .message {
+    grid-area: message;
+  }
+
+  .animation {
+    grid-area: animation;
+  }
+
+  .customize {
+    grid-area: customize;
+  }
+
+  .export {
+    grid-area: export;
   }
 }
 
-@media (min-width: 900px) and (min-height: 600px) {
+/* Sticky preview only when the whole preview fits in the viewport height. */
+@media (min-width: 768px) and (min-height: 560px), (min-width: 600px) and (min-aspect-ratio: 3/4) and (min-height: 560px) {
+  .previewArea {
+    position: sticky;
+    top: calc(var(--sticky-top) + var(--space-4));
+  }
+}
+
+/* ---------- Wide: panels on both sides of the preview ---------- */
+@media (min-width: 1200px) and (min-height: 600px) {
   .layout {
-    padding-top: var(--space-8);
+    --stage-max-height: calc(100dvh - var(--sticky-top) - 160px);
+    grid-template-columns: minmax(300px, 1fr) auto minmax(320px, 1fr);
+    /* The tall Customize card spans rows 1–2; the flexible row 2 absorbs its
+       extra height so the Message → Animation column has no gap. */
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+      'message preview customize'
+      'animation preview customize'
+      '. preview export';
+  }
+
+  .previewArea {
+    width: calc(var(--stage-max-height) * 9 / 16);
+    max-width: 440px;
   }
 }
