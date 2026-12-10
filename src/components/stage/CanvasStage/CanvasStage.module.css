@@ -31,8 +31,41 @@
   position: absolute;
   inset: var(--space-3) var(--space-3) auto;
   display: flex;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
   pointer-events: none;
+}
+
+/* Text safe-area guide (DOM only; never part of the exported video). */
+.safeArea {
+  position: absolute;
+  border: 1.5px dashed rgba(103, 232, 249, 0.75);
+  border-radius: 6px;
+  background: rgba(103, 232, 249, 0.04);
+  pointer-events: none;
+}
+
+.loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: rgba(8, 11, 23, 0.72);
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  font-weight: var(--weight-semibold);
+}
+
+.loading svg {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .badge {

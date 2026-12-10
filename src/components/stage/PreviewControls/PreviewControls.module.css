@@ -36,6 +36,11 @@
   will-change: transform;
 }
 
+.active {
+  border-color: rgba(103, 232, 249, 0.75);
+  color: #67e8f9;
+}
+
 .time {
   font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;

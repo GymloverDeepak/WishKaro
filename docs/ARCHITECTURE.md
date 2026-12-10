@@ -1,9 +1,54 @@
-# WishKaro architecture: export, performance and Android storage
+# WishKaro architecture: text, export, performance and Android storage
 
-Status: **plan**. The engine (`src/animations`), format definitions and capability
-checks (`src/export`), and share/cache services (`src/services`) exist. The video
-exporters, export worker and Android gallery plugin described here are not
-implemented yet.
+Status: the engine (`src/animations`), the **text engine** (section 0), format
+definitions and capability checks (`src/export`), and share/cache services
+(`src/services`) exist. The video exporters, export worker and Android gallery plugin
+described in sections 1–3 are a **plan** and are not implemented yet.
+
+---
+
+## 0. Text engine (`src/animations/text/`)
+
+```
+message ──normalizeText (NFC)──► layoutText ◄── measurer (canvas, cached per font epoch)
+                                     │            ▲
+             LayoutSettings ─────────┤            └── fontManager: load fonts for the text,
+             (align, size range,     │                 bump epoch when any face loads
+              spacing, safe area,    ▼
+              effect padding)   TextLayout ──► drawText(ctx, layout, TextStyle)
+                                                     (shadow → glow → outline → fill)
+```
+
+- **One layout, two consumers.** `useTextLayout` computes the layout on the main
+  thread; the editor UI reads it ("auto-fitted to 96 px") and the preview scene only
+  draws it. Export workers will run the same pure `layoutText` with their own measurer.
+- **Line breaking:** at whitespace first (spacing between words preserved), then after
+  punctuation (`- – / । …`), then `Intl.Segmenter` word boundaries, and only as a last
+  resort between grapheme clusters. Grapheme clusters keep matras, nukta, virama
+  conjuncts (Unicode 15.1 GB9c) and emoji ZWJ sequences whole, so Hindi is never split
+  inside a letter.
+- **Auto-fit:** binary search for the largest size between `minFontSize` and the
+  user's text size that fits the box; at the minimum size, extra lines are dropped and
+  the last line ends with "…" (`overflow: true`, shown in the UI).
+- **No clipping:** lines are stacked using font-level ascent/descent probed with tall
+  Devanagari marks (reph, candrabindu, below-base matras). Lines are aligned by their
+  *ink* extents, not their advance. Glow/shadow/outline reach (`effectPaddingEm`) is
+  reserved inside the safe area.
+- **Fonts:** Outfit has no Devanagari, so every font stack includes Noto Sans
+  Devanagari, then system color emoji, then the system font. Canvas text never triggers
+  web-font loading, so `loadFontsForText` loads the subsets the text needs and waits
+  for `document.fonts.ready`. Text is only drawn once that resolves. Any later
+  `loadingdone` bumps the font epoch, which discards the measurement cache.
+- **Letter spacing** is skipped on lines in joining scripts (Devanagari etc.), where
+  spacing letters apart breaks conjuncts and the headline.
+- **Opacity** applies to the text as a whole (offscreen layer, composited once).
+  Per-glyph alpha would double up where Devanagari glyphs overlap along the headline.
+- **Preview scale:** `shadowBlur`/`shadowOffset` ignore the canvas transform, so the
+  renderer scales them; effects look the same in the half-resolution preview and the
+  full-resolution export.
+- **Performance:** static scenes (`scene.isStatic`) are only repainted when something
+  changes, not on every animation frame; measurement uses a bounded LRU cache, and font
+  strings are memoized.
 
 ---
 

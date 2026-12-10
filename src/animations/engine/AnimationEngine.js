@@ -30,6 +30,8 @@ export class AnimationEngine {
   #speed = 1
   #loopDuration = Infinity
   #listeners = new Set()
+  // Static scenes (scene.isStatic) only repaint when something changed.
+  #dirty = true
 
   /**
    * @param {HTMLCanvasElement} canvas
@@ -109,10 +111,10 @@ export class AnimationEngine {
     this.#emit()
   }
 
-  /** Repaint the current frame without advancing time (only needed while paused). */
+  /** Repaint the current frame without advancing time (on the next frame while playing). */
   redraw() {
-    if (this.isPlaying) return
-    this.#draw(0)
+    this.#dirty = true
+    if (!this.isPlaying) this.#draw(0)
   }
 
   /**
@@ -139,7 +141,7 @@ export class AnimationEngine {
     if (this.#time >= this.#loopDuration) {
       this.#rewind()
       this.#draw(0)
-    } else {
+    } else if (this.#dirty || !this.#scene?.isStatic) {
       this.#draw(dt * this.#speed)
     }
     this.#emit()
@@ -152,6 +154,7 @@ export class AnimationEngine {
   }
 
   #draw(dt) {
+    this.#dirty = false
     drawFrame(this.#ctx, this.#scene, {
       dt,
       elapsed: this.#time * this.#speed,

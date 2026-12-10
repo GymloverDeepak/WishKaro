@@ -10,11 +10,12 @@ hearts and more), preview it live, and export it as an HD portrait video
 One React codebase runs on the **web** (deployed on Vercel) and on **Android**
 (packaged with Capacitor). There is no separate native UI.
 
-> **Status:** Phase 2, editor UI. The full responsive editor works: message, the
-> animation catalogue (8 categories, 37 styles, 8 effects), customization, preview
-> playback and export settings. The preview is a clearly labelled **static** text
-> preview until the animation renderers exist. Export buttons stay disabled until the
-> exporters ship. See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+> **Status:** Phase 3, text engine. The responsive editor works end to end, and the
+> preview draws the real message with the new text engine: Hindi, English, mixed text
+> and emoji, auto-fit and wrapping, alignment, safe area, and text effects (shadow, glow,
+> outline, gradient, layers). The preview is a clearly labelled **static** text preview
+> until animation renderers exist; export buttons stay disabled until the exporters ship.
+> See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 ---
 
@@ -26,7 +27,9 @@ One React codebase runs on the **web** (deployed on Vercel) and on **Android**
 | Build tool         | Vite 8                                                    |
 | Rendering          | HTML5 Canvas 2D                                           |
 | Styling            | CSS3: global design tokens + CSS Modules per component    |
-| Icons / font       | `lucide-react` (tree-shaken), Outfit via `@fontsource-variable` (self-hosted, works offline in the APK) |
+| Icons / fonts      | `lucide-react` (tree-shaken); Outfit, Noto Sans Devanagari, Noto Serif Devanagari, Baloo 2 via `@fontsource-variable` (self-hosted, OFL-1.1, work offline in the APK; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)) |
+| Text engine        | Canvas text layout with Hindi (Devanagari), English, mixed text and emoji: `src/animations/text/` |
+| Tests              | Vitest (unit, Node) + real-Chrome canvas/UI tests (`scripts/test-browser.mjs`) |
 | Video encoding     | WebCodecs `VideoEncoder` in a Web Worker (planned)        |
 | Android            | Capacitor 9 (`@capacitor/android`)                        |
 | Native file/share  | `@capacitor/filesystem`, `@capacitor/share`               |
@@ -42,7 +45,8 @@ scoped-storage plan are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 **Requirements**
 
-- Node.js ≥ 20.19 (developed on Node 24)
+- Node.js ≥ 22.12 (developed on Node 24)
+- Google Chrome (or Chromium/Edge) for `npm run test:browser`; set `CHROME_PATH` if it is not found
 - For Android builds: Android Studio (Android SDK) and **JDK 21**
 
 ```bash
@@ -60,6 +64,9 @@ npm run dev                  # http://localhost:5173
 | `npm run build`               | Production web build → `dist/`                                    |
 | `npm run preview`             | Serve the production build locally                                |
 | `npm run lint`                | Lint with oxlint                                                  |
+| `npm test`                    | Unit tests, then browser tests                                    |
+| `npm run test:unit`           | Vitest unit tests (layout, Unicode, state)                        |
+| `npm run test:browser`        | Real-Chrome canvas + UI tests; writes `docs/screenshots/phase3/`  |
 | `npm run cap:sync`            | Build web + copy into the Android project + update plugins        |
 | `npm run cap:open`            | Open `android/` in Android Studio                                 |
 | `npm run android:run`         | Sync and run on a connected device/emulator                       |
@@ -81,7 +88,13 @@ src/
       background.js        Color / gradient / image / transparent frame backgrounds
       scene.js             Scene contract + shared drawFrame()
     scenes/              One module per animation type (staticPreview.js for now)
-    text/layoutText.js   Wrap + auto-fit message text on canvas
+    text/                Text engine (no React, no DOM; worker-safe)
+      textUtils.js         Unicode helpers: NFC, grapheme clusters, word segments, script detection
+      fontManager.js       Font loading (document/worker fonts), font epochs, canvas font strings
+      textMeasurement.js   Cached canvas measurement (bounded LRU) + font metrics
+      textLayout.js        Wrapping, auto-fit size, alignment, safe area (pure)
+      textStyles.js        Layered styles: shadow, glow, outline, gradient, multi-layer
+      textRenderer.js      Draws a layout + style on any 2D context
     registry.js          Catalogue: categories → visual styles → compatible effects
     index.js             Public API: import from '@/animations'
   export/              Video export layer

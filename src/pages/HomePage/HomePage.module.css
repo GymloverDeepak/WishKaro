@@ -51,6 +51,7 @@
     grid-template-columns: minmax(240px, 5fr) minmax(300px, 6fr);
     grid-template-areas:
       'preview message'
+      'preview text'
       'preview animation'
       'preview customize'
       'preview export';
@@ -72,6 +73,10 @@
 
   .message {
     grid-area: message;
+  }
+
+  .text {
+    grid-area: text;
   }
 
   .animation {
@@ -100,12 +105,13 @@
   .layout {
     --stage-max-height: calc(100dvh - var(--sticky-top) - 160px);
     grid-template-columns: minmax(300px, 1fr) auto minmax(320px, 1fr);
-    /* The tall Customize card spans rows 1–2; the flexible row 2 absorbs its
-       extra height so the Message → Animation column has no gap. */
-    grid-template-rows: auto 1fr auto;
+    /* The tall Text card spans rows 1–3; the flexible row 3 absorbs any
+       height difference, so neither column gets gaps between its cards. */
+    grid-template-rows: auto auto 1fr auto;
     grid-template-areas:
-      'message preview customize'
-      'animation preview customize'
+      'message preview text'
+      'animation preview text'
+      'customize preview text'
       '. preview export';
   }
 

@@ -22,4 +22,9 @@ export default defineConfig({
     // Android System WebView and evergreen browsers both support ES2020.
     target: 'es2020',
   },
+  // Unit tests (Node). Canvas/font tests run in real Chrome: scripts/test-browser.mjs.
+  test: {
+    include: ['tests/unit/**/*.test.js'],
+    environment: 'node',
+  },
 })

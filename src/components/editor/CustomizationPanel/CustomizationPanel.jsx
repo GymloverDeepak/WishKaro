@@ -1,38 +1,18 @@
-import { ColorField } from '@/components/ui/ColorField'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { Slider } from '@/components/ui/Slider'
-import { DURATION, SPEED_OPTIONS, TEXT_COLOR_PRESETS, TEXT_SIZE } from '@/config/editor'
+import { DURATION, SPEED_OPTIONS } from '@/config/editor'
 import { BackgroundPicker } from './BackgroundPicker'
 import styles from './CustomizationPanel.module.css'
 
 const SPEED_CHOICES = SPEED_OPTIONS.map((speed) => ({ value: speed, label: `${speed}×` }))
 
 /**
- * Text, motion and background settings.
+ * Motion and background settings. (Text appearance lives in TextStylePanel.)
  * @param {{ state: typeof import('@/state/editorState').initialEditorState, dispatch: import('react').Dispatch<object> }} props
  */
 export function CustomizationPanel({ state, dispatch }) {
   return (
     <div className={styles.panel}>
-      <div className={styles.group}>
-        <h3 className={styles.groupTitle}>Text</h3>
-        <ColorField
-          label="Text color"
-          value={state.textColor}
-          presets={TEXT_COLOR_PRESETS}
-          onChange={(color) => dispatch({ type: 'setTextColor', color })}
-        />
-        <Slider
-          label="Text size"
-          value={state.textSize}
-          min={TEXT_SIZE.min}
-          max={TEXT_SIZE.max}
-          step={TEXT_SIZE.step}
-          format={(value) => `${value} px`}
-          onChange={(size) => dispatch({ type: 'setTextSize', size })}
-        />
-      </div>
-
       <div className={styles.group}>
         <h3 className={styles.groupTitle}>Motion</h3>
         <SegmentedControl

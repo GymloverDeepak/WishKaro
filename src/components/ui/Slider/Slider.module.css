@@ -17,6 +17,12 @@
   color: var(--color-text-muted);
 }
 
+.hint {
+  margin-top: -4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-subtle);
+}
+
 .value {
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);

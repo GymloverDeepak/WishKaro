@@ -23,6 +23,9 @@ import { drawBackground } from './background'
  *   Draw the current state. The background is already drawn by the engine.
  * @property {() => void} [dispose]
  *   Release any resources (offscreen canvases, cached gradients, …).
+ * @property {boolean} [isStatic]
+ *   True if the frame never changes over time; the preview engine then
+ *   repaints only when the scene, background or canvas size changes.
  */
 
 /**

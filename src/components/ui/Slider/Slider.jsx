@@ -12,10 +12,12 @@ import styles from './Slider.module.css'
  *   step?: number,
  *   onChange: (value: number) => void,
  *   format?: (value: number) => string,
+ *   hint?: import('react').ReactNode,
  * }} props
  */
-export function Slider({ label, value, min, max, step = 1, onChange, format = String }) {
+export function Slider({ label, value, min, max, step = 1, onChange, format = String, hint }) {
   const id = useId()
+  const hintId = `${id}-hint`
   const percent = ((value - min) / (max - min)) * 100
   return (
     <div className={styles.field}>
@@ -36,9 +38,15 @@ export function Slider({ label, value, min, max, step = 1, onChange, format = St
         step={step}
         value={value}
         aria-valuetext={format(value)}
+        aria-describedby={hint ? hintId : undefined}
         style={{ '--fill': `${percent}%` }}
         onChange={(event) => onChange(Number(event.target.value))}
       />
+      {hint && (
+        <p id={hintId} className={styles.hint}>
+          {hint}
+        </p>
+      )}
     </div>
   )
 }

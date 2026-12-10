@@ -1,10 +1,11 @@
 import { useMemo, useRef, useState } from 'react'
-import { Download, RotateCcw, SlidersHorizontal, Sparkles, Type } from 'lucide-react'
+import { Download, PenLine, RotateCcw, SlidersHorizontal, Sparkles, Type } from 'lucide-react'
 import { createStaticPreviewScene, getCategory, getEffect, getStyle } from '@/animations'
 import { AnimationCategorySelect } from '@/components/editor/AnimationCategorySelect'
 import { AnimationEffectSelect } from '@/components/editor/AnimationEffectSelect'
 import { CustomizationPanel } from '@/components/editor/CustomizationPanel'
 import { MessageEditor } from '@/components/editor/MessageEditor'
+import { TextStylePanel } from '@/components/editor/TextStylePanel'
 import { VisualStyleSelect } from '@/components/editor/VisualStyleSelect'
 import { ExportButton } from '@/components/export/ExportButton'
 import { ExportSettings } from '@/components/export/ExportSettings'
@@ -22,11 +23,14 @@ import { useAnimationEngine } from '@/hooks/useAnimationEngine'
 import { useEditorState } from '@/hooks/useEditorState'
 import { useExportSupport } from '@/hooks/useExportSupport'
 import { PREVIEW_QUALITY, usePreviewQuality } from '@/hooks/usePreviewQuality'
+import { useTextLayout } from '@/hooks/useTextLayout'
+import { TEXT_SAFE_AREA } from '@/config/output'
 import { selectBackground } from '@/state/editorState'
 import styles from './HomePage.module.css'
 
 const SECTIONS = [
-  { id: 'message', label: 'Message', icon: Type },
+  { id: 'message', label: 'Message', icon: PenLine },
+  { id: 'text', label: 'Text', icon: Type },
   { id: 'animation', label: 'Animation', icon: Sparkles },
   { id: 'customize', label: 'Customize', icon: SlidersHorizontal },
   { id: 'export', label: 'Export', icon: Download },
@@ -41,17 +45,22 @@ export function HomePage() {
   const canvasRef = useRef(null)
 
   const category = getCategory(state.categoryId)
-  const style = getStyle(state.categoryId, state.styleId)
+  const visualStyle = getStyle(state.categoryId, state.styleId)
   const effect = getEffect(state.effectId)
   const exportFormat = getExportFormat(state.exportFormatId)
 
-  // Styles without a renderer yet fall back to the clearly labelled static preview.
   const previewText = state.message.trim() ? state.message : MESSAGE_PLACEHOLDER
-  const isStaticPreview = !style?.createScene
+  const { layout: textLayout, style: textStyle, fontsReady } = useTextLayout(state, previewText)
+
+  // Styles without a renderer yet fall back to the clearly labelled static preview.
+  // Text is only drawn once its fonts are loaded, so it is never shown in a fallback font.
+  const isStaticPreview = !visualStyle?.createScene
   const scene = useMemo(() => {
-    const options = { text: previewText, color: state.textColor, fontSize: state.textSize }
-    return style?.createScene ? style.createScene({ ...options, effectId: state.effectId }) : createStaticPreviewScene(options)
-  }, [style, previewText, state.textColor, state.textSize, state.effectId])
+    const options = { layout: fontsReady ? textLayout : null, style: textStyle }
+    return visualStyle?.createScene
+      ? visualStyle.createScene({ ...options, effectId: state.effectId })
+      : createStaticPreviewScene(options)
+  }, [visualStyle, fontsReady, textLayout, textStyle, state.effectId])
 
   const { previewMode, background: backgroundSettings } = state
   const background = useMemo(
@@ -90,25 +99,42 @@ export function HomePage() {
             canvasRef={canvasRef}
             transparent={state.previewMode === 'transparent'}
             isStaticPreview={isStaticPreview}
-            summary={[style?.name, effect?.name].filter(Boolean)}
-            label={`Preview of "${previewText}" — ${category?.name}, ${style?.name}, ${effect?.name}`}
+            summary={[visualStyle?.name, effect?.name].filter(Boolean)}
+            label={`Preview of "${previewText}" — ${category?.name}, ${visualStyle?.name}, ${effect?.name}`}
+            safeArea={state.showSafeArea ? TEXT_SAFE_AREA : null}
+            fontsLoading={!fontsReady}
           />
           <PreviewControls
             player={player}
             previewMode={state.previewMode}
             onPreviewModeChange={(mode) => dispatch({ type: 'setPreviewMode', mode })}
+            showSafeArea={state.showSafeArea}
+            onShowSafeAreaChange={(value) => dispatch({ type: 'setTextOption', key: 'showSafeArea', value })}
           />
         </div>
 
         <SectionTabs className={styles.tabs} sections={SECTIONS} active={activeSection} onChange={showSection} />
 
-        <Card title="Your message" icon={Type} {...panelProps('message')}>
+        <Card title="Your message" icon={PenLine} {...panelProps('message')}>
           <MessageEditor
             value={state.message}
             onChange={(message) => dispatch({ type: 'setMessage', message })}
             maxLength={MESSAGE_MAX_LENGTH}
             placeholder={MESSAGE_PLACEHOLDER}
           />
+        </Card>
+
+        <Card
+          title="Text"
+          icon={Type}
+          action={
+            <Button variant="ghost" size="sm" icon={RotateCcw} onClick={() => dispatch({ type: 'resetText' })}>
+              Reset
+            </Button>
+          }
+          {...panelProps('text')}
+        >
+          <TextStylePanel state={state} dispatch={dispatch} layout={textLayout} previewText={previewText} />
         </Card>
 
         <Card title="Animation" icon={Sparkles} {...panelProps('animation')}>

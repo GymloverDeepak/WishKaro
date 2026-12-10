@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AnimationEngine } from '@/animations'
-import { DISPLAY_FONT_FAMILY, DISPLAY_FONT_WEIGHT } from '@/config/fonts'
 
 /**
  * Bind an AnimationEngine to a canvas for the component's lifetime and keep
@@ -34,12 +33,6 @@ export function useAnimationEngine(canvasRef, { scene, background, speed, durati
       for (const listener of listenersRef.current) listener(state)
     })
     engine.play()
-
-    // Canvas text doesn't trigger web-font loading by itself; repaint once it's ready.
-    document.fonts?.load(`${DISPLAY_FONT_WEIGHT} 100px ${DISPLAY_FONT_FAMILY}`).then(
-      () => engine.redraw(),
-      () => {},
-    )
 
     return () => {
       unsubscribe()

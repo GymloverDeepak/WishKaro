@@ -10,8 +10,8 @@
  *   `null` = fully transparent (alpha export); a string is shorthand for a solid color.
  */
 
-// Gradient line matching CSS `linear-gradient(<angle>deg, …)` for a w×h box.
-function cssGradientLine(angleDeg, width, height) {
+// Gradient line matching CSS `linear-gradient(<angle>deg, …)` for a w×h box at the origin.
+export function cssGradientLine(angleDeg, width, height) {
   const rad = (angleDeg * Math.PI) / 180
   const dx = Math.sin(rad)
   const dy = -Math.cos(rad)

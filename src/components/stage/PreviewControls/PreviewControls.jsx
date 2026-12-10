@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Layers, Pause, Play, RotateCcw, Square } from 'lucide-react'
+import { Layers, Pause, Play, RotateCcw, Square, SquareDashed } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import styles from './PreviewControls.module.css'
@@ -19,9 +19,11 @@ const formatTime = (seconds) => {
  *   player: ReturnType<typeof import('@/hooks/useAnimationEngine').useAnimationEngine>,
  *   previewMode: 'background' | 'transparent',
  *   onPreviewModeChange: (mode: 'background' | 'transparent') => void,
+ *   showSafeArea: boolean,
+ *   onShowSafeAreaChange: (show: boolean) => void,
  * }} props
  */
-export function PreviewControls({ player, previewMode, onPreviewModeChange }) {
+export function PreviewControls({ player, previewMode, onPreviewModeChange, showSafeArea, onShowSafeAreaChange }) {
   const { isPlaying, play, pause, replay, subscribe } = player
   const fillRef = useRef(null)
   const timeRef = useRef(null)
@@ -65,6 +67,15 @@ export function PreviewControls({ player, previewMode, onPreviewModeChange }) {
             0:00 / 0:00
           </span>
         </div>
+        <Button
+          variant="secondary"
+          size="icon"
+          icon={SquareDashed}
+          className={showSafeArea ? styles.active : undefined}
+          aria-label="Show text safe area"
+          aria-pressed={showSafeArea}
+          onClick={() => onShowSafeAreaChange(!showSafeArea)}
+        />
       </div>
       <SegmentedControl
         label="Preview background"
