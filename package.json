@@ -33,6 +33,7 @@
     "@fontsource-variable/noto-serif-devanagari": "^5.3.1",
     "@fontsource-variable/outfit": "^5.3.1",
     "lucide-react": "^1.89.0",
+    "mediabunny": "1.66.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

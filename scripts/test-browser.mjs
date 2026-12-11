@@ -1,8 +1,10 @@
-// Browser tests: canvas text engine, animation engine and UI, in real headless Chrome.
+// Browser tests: canvas text engine, animation engine, video export and UI, in real headless Chrome.
 //   npm run test:browser
 // Chrome is found automatically; set CHROME_PATH to override.
-// Screenshots are written to docs/screenshots/phase4/.
+// Screenshots are written to docs/screenshots/phase5/ (the Phase 4 visual audit keeps its own folder).
 import { mkdir, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 import { connect, findChrome, launchChrome } from '../tests/browser/cdp.mjs'
@@ -10,7 +12,9 @@ import { runUiTests } from '../tests/browser/ui-tests.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 // Screenshots of the current phase; earlier phases' folders are kept as a record.
-const screenshotDir = fileURLToPath(new URL('../docs/screenshots/phase4/', import.meta.url))
+const screenshotDir = fileURLToPath(new URL('../docs/screenshots/phase5/', import.meta.url))
+// The Phase 4 visual audit sheets (npm run audit:visual), kept at their committed location.
+const auditDir = fileURLToPath(new URL('../docs/screenshots/phase4/final-audit/', import.meta.url))
 
 const chromePath = findChrome()
 if (!chromePath) {
@@ -37,7 +41,7 @@ try {
   const save = (name, buffer) => writeFile(`${screenshotDir}${name}`, buffer)
   const page = await connect(chrome.port)
 
-  // TEST_ONLY=canvas|animations|ui runs a single suite (handy while iterating).
+  // TEST_ONLY=canvas|animations|export|ui runs a single suite (handy while iterating).
   // `--audit` runs only the visual audit (npm run audit:visual); it's not part of `npm test`.
   const only = process.argv.includes('--audit') ? 'audit' : process.env.TEST_ONLY
   const runs = (suite) => (!only && suite !== 'audit') || only === suite
@@ -72,16 +76,56 @@ try {
     }
   }
 
-  // 3. UI
+  // 3. Video export: real encodes in the export worker, validated independently
+  if (runs('export')) {
+    await page.setViewport(1280, 800)
+    // EXPORT_QUICK=1 skips the 37-style matrix (handy while iterating).
+    await page.navigate(`${baseUrl}tests/browser/export.html${process.env.EXPORT_QUICK ? '?quick' : ''}`)
+    // Results first, then each sample video in its own call: the samples are megabytes of
+    // base64, and one oversized DevTools message fails silently inside waitFor's retry loop.
+    const exp = await page.waitFor('window.__exportTests?.done && (({ samples, exportOnce, ...rest }) => ({ ...rest, sampleNames: Object.keys(samples) }))(window.__exportTests)', 1800000)
+    exp.samples = {}
+    for (const name of exp.sampleNames) exp.samples[name] = await page.evaluate(`window.__exportTests.samples[${JSON.stringify(name)}]`)
+    const results = [...exp.results]
+
+    // Memory: repeated exports must not grow the main-thread heap, and no export worker may outlive its export.
+    const heap = async () => {
+      await page.send('HeapProfiler.collectGarbage')
+      await page.sleep(300)
+      return (await page.send('Runtime.getHeapUsage')).usedSize / 1048576
+    }
+    const workers = async () => (await page.send('Target.getTargets')).targetInfos.filter((t) => t.type === 'worker').length
+    await page.evaluate("window.__exportTests.exportOnce('webm-vp9-alpha')")
+    const heapA = await heap()
+    for (let i = 0; i < 4; i++) await page.evaluate(`window.__exportTests.exportOnce('${i % 2 ? 'mp4-h264' : 'webm-vp9-alpha'}')`)
+    const heapB = await heap()
+    results.push({ name: 'Memory: main-thread heap stable after 4 more 5 s exports', pass: heapB - heapA < 10, detail: `${heapA.toFixed(1)} MB → ${heapB.toFixed(1)} MB` })
+    const liveWorkers = await workers()
+    results.push({ name: 'Cleanup: no export worker left running after exports finish', pass: liveWorkers === 0, detail: `${liveWorkers} worker target(s)` })
+    report('Video export (real WebCodecs encodes, independent validation)', results)
+
+    console.log('\nExport timings (headless desktop Chrome, worker):')
+    for (const p of exp.perf) {
+      const extra = p.uiFps ? ` | main thread ${p.uiFps.toFixed(0)} fps, p99 gap ${p.uiP99GapMs.toFixed(1)} ms` : ''
+      console.log(`  ${p.name.padEnd(64)} ${(p.ms / 1000).toFixed(2).padStart(6)} s  ${((p.frames / p.ms) * 1000).toFixed(1).padStart(5)} frames/s  ${(p.bytes / 1e6).toFixed(2).padStart(5)} MB${extra}`)
+    }
+    for (const note of exp.notes) console.log(`  · ${note}`)
+    // Sample files for manual checks (video editors, players). Kept out of the repository.
+    const sampleDir = join(tmpdir(), 'wishkaro-export-samples')
+    await mkdir(sampleDir, { recursive: true })
+    for (const [name, base64] of Object.entries(exp.samples)) await writeFile(join(sampleDir, name), Buffer.from(base64, 'base64'))
+    if (Object.keys(exp.samples).length) console.log(`  · Sample exports written to ${sampleDir}`)
+  }
+
+  // 4. UI
   if (runs('ui')) report('UI (responsive layout, text controls, preview canvas)', await runUiTests(page, baseUrl, save))
 
-  // 4. Visual audit sheets (on request only)
+  // 5. Visual audit sheets (on request only)
   if (runs('audit')) {
     await page.setViewport(1280, 800)
     await page.navigate(`${baseUrl}tests/browser/audit.html`)
     const audit = await page.waitFor('window.__audit?.done && window.__audit', 1800000)
     if (audit.error) throw new Error(audit.error)
-    const auditDir = `${screenshotDir}final-audit/`
     for (const [name, dataUrl] of Object.entries(audit.images)) {
       const file = `${auditDir}${name}.png`
       await mkdir(file.slice(0, file.lastIndexOf('/')), { recursive: true })

@@ -310,6 +310,78 @@ export async function runUiTests(page, baseUrl, saveScreenshot) {
   await page.sleep(300)
   check('Scrolled back: rendering resumes, play state kept', !(await E('__t.engine().isSuspended')) && (await E('__t.engine().isPlaying')) && (await sig()) !== back1)
 
+  // --- Video export from the UI (Fold6 cover screen) -----------------------
+  const text = (t) => E(`document.body.innerText.includes(${JSON.stringify(t)})`)
+  await E(`__t.click('Message')`)
+  await E(`__t.setValue(__t.q('textarea'), ${JSON.stringify(MIXED)})`)
+  await E(`__t.click('Export')`)
+  await page.waitFor(`document.body.innerText.split('Supported on this device').length === 4`, 15000).catch(() => null)
+  check(
+    'Export panel: all three formats detected as supported, with their labels',
+    (await E(`document.body.innerText.split('Supported on this device').length === 4`)) &&
+      (await text('Normal video with selected background.')) &&
+      (await text('Transparent background – for supported video editors.')) &&
+      (await text('Green background – remove it using Chroma Key in VN or another video editor.')) &&
+      (await E(`[...document.querySelectorAll('input[name=export-format]')].map((i) => i.closest('label').querySelector('span span span:nth-child(2)')?.textContent).join('|')`)) === 'Normal MP4|Transparent WebM|Green Screen MP4',
+  )
+  const durations = await E(`[...document.querySelectorAll('fieldset')].find((f) => f.querySelector('legend')?.textContent === 'Video length')?.innerText.split('\\n').map((s) => s.trim()).filter((s) => s.endsWith(' s'))`)
+  check('Export panel: video length presets 3 / 5 / 8 / 10 / 15 s', ['3 s', '5 s', '8 s', '10 s', '15 s'].every((d) => durations?.includes(d)), durations?.join(', '))
+  const audit = await E('__t.audit()')
+  check('Export panel fits the Fold6 cover screen (no horizontal overflow)', !audit.horizontalScroll && audit.overflow.length === 0, audit.overflow.join(', '))
+
+  // Cancel: a 15 s transparent export, cancelled while rendering.
+  // Match the card title exactly (card notes may mention other formats by name).
+  const pickFormat = (title) => E(`[...document.querySelectorAll('input[name=export-format]')].find((i) => i.closest('label').querySelector('span span span:nth-child(2)')?.textContent === '${title}').click()`)
+  await pickFormat('Transparent WebM')
+  await E(`__t.click('15 s')`)
+  await E(`__t.click('Export Transparent WebM')`)
+  const sawProgress = await page.waitFor(`document.querySelector('#section-export [role=progressbar]') && Number(document.querySelector('#section-export [role=progressbar]').getAttribute('aria-valuenow')) > 0`, 30000).catch(() => false)
+  const radiosLocked = await E(`[...document.querySelectorAll('input[name=export-format]')].every((i) => i.disabled)`)
+  await E(`__t.click('Cancel export')`)
+  const cancelled = await page.waitFor(`document.body.innerText.includes('Export cancelled.')`, 5000).catch(() => false)
+  check('Export from the UI: progress bar advances, format locked, Cancel stops it', sawProgress && radiosLocked && cancelled)
+
+  // A real MP4 export through the UI, then the download action.
+  await pickFormat('Normal MP4')
+  await E(`__t.click('3 s')`)
+  await settle()
+  const playingBefore = await E('__t.engine().isPlaying')
+  await E(`__t.click('Export MP4')`)
+  const done = await page.waitFor(`document.body.innerText.match(/Export complete: (wishkaro-butterflies-\\d{4}-\\d\\d-\\d\\d-\\d{6}\\.mp4)/)?.[1]`, 60000).catch(() => null)
+  check('Export MP4 from the UI completes with a dated, category-named file', Boolean(done), done ?? 'not completed')
+  const previewKept = (await E('__t.engine().isPlaying')) === playingBefore
+  // On the cover screen the Export panel scrolls the preview away (rendering is suspended then).
+  await E(`window.scrollTo(0, 0)`)
+  await page.sleep(400)
+  const s2 = await sig()
+  await page.sleep(300)
+  check('Export leaves the live preview running and unchanged in state', previewKept && (await sig()) !== s2)
+  await E(`(() => { window.__downloads = []; const click = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.download) { window.__downloads.push({ name: this.download, href: this.href }); return } return click.call(this) } })()`)
+  await E(`__t.click('Download')`)
+  const downloads = await E('window.__downloads')
+  check('Download hands the browser the MP4 blob under its filename', downloads.length === 1 && downloads[0].name === done && downloads[0].href.startsWith('blob:') && (await text('Download started.')), JSON.stringify(downloads))
+  await E(`document.getElementById('section-export').scrollIntoView({ block: 'end' })`)
+  await page.sleep(300)
+  await saveScreenshot('fold6-cover-export-done.png', await page.screenshot())
+  await E(`__t.click('Done')`)
+
+  // Green Screen MP4 from the UI: its own card, its own file name, the preview background untouched.
+  await pickFormat('Green Screen MP4')
+  await settle()
+  // The preview keeps the user's (opaque) background; the green exists only in the exported file.
+  await E(`window.scrollTo(0, 0)`)
+  await page.sleep(300)
+  const previewFrame = await E('__t.frame()')
+  const previewModeKept = previewFrame.transparentShare === 0
+  await E(`__t.click('Export')`)
+  await E(`__t.click('Export Green Screen MP4')`)
+  const greenDone = await page.waitFor(`document.body.innerText.match(/Export complete: (wishkaro-butterflies-greenscreen-\\d{4}-\\d\\d-\\d\\d-\\d{6}\\.mp4)/)?.[1]`, 90000).catch(() => null)
+  check('Export Green Screen MP4 from the UI completes as a separate, clearly named file', Boolean(greenDone) && previewModeKept, greenDone ?? 'not completed')
+  await E(`__t.click('Done')`)
+  await pickFormat('Normal MP4')
+  await E(`__t.click('Message')`)
+  await E(`__t.setValue(__t.q('textarea'), ${JSON.stringify(message)})`) // later checks expect the earlier message
+
   // Memory: cycling through every style repeatedly must not grow the heap.
   const cycle = async () => {
     for (const category of await E(`[...__t.byLabel('Animation category').options].map((o) => o.value)`)) {

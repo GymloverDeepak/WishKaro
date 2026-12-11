@@ -136,3 +136,17 @@
     transform: rotate(360deg);
   }
 }
+
+.lead {
+  font-weight: var(--weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.input:disabled + .card {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.option:has(.input:disabled) {
+  cursor: not-allowed;
+}

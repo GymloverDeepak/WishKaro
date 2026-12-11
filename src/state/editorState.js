@@ -18,7 +18,7 @@ import {
 } from '@/config/editor'
 import { DEFAULT_FONT_ID, getTextFont } from '@/config/fonts'
 import { TEXT_SAFE_AREA } from '@/config/output'
-import { MP4_FORMAT, WEBM_ALPHA_FORMAT } from '@/export'
+import { GREEN_SCREEN_FORMAT, MP4_FORMAT, WEBM_ALPHA_FORMAT } from '@/export'
 
 /**
  * Editor state: everything the user configures. Pure reducer, no side
@@ -112,6 +112,8 @@ export const initialEditorState = Object.freeze({
 const EXPORT_PREVIEW_MODE = {
   [MP4_FORMAT.id]: 'background',
   [WEBM_ALPHA_FORMAT.id]: 'transparent',
+  // The preview keeps the user's background; the green is export-only.
+  [GREEN_SCREEN_FORMAT.id]: 'background',
 }
 
 export function editorReducer(state, action) {

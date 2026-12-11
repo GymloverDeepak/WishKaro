@@ -54,7 +54,9 @@ export async function renderFrames(
   const size = { width, height }
   const total = Math.max(1, Math.round(fps * durationSeconds))
   // Same timing model as the preview: `durationSeconds` is the video length,
-  // `speed` scales how much animation time each frame advances.
+  // `speed` scales how much animation time each frame advances. Frame i shows
+  // animation time i × dt (frame 0 = time 0, like the preview's first frame
+  // after a restart); times come from the index, never accumulated.
   const dt = speed / fps
   const durationUs = Math.round(1e6 / fps)
 
@@ -62,8 +64,8 @@ export async function renderFrames(
   try {
     for (let index = 0; index < total; index++) {
       signal?.throwIfAborted()
-      drawFrame(ctx, scene, { dt, elapsed: (index + 1) * dt, size, background })
-      await onFrame(canvas, { index, total, timestampUs: index * durationUs, durationUs })
+      drawFrame(ctx, scene, { dt: index === 0 ? 0 : dt, elapsed: index * dt, size, background })
+      await onFrame(canvas, { index, total, timestampUs: Math.round((index * 1e6) / fps), durationUs })
     }
   } finally {
     scene.dispose?.()

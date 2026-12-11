@@ -8,6 +8,7 @@ import { MessageEditor } from '@/components/editor/MessageEditor'
 import { TextStylePanel } from '@/components/editor/TextStylePanel'
 import { VisualStyleSelect } from '@/components/editor/VisualStyleSelect'
 import { ExportButton } from '@/components/export/ExportButton'
+import { ExportProgress } from '@/components/export/ExportProgress'
 import { ExportSettings } from '@/components/export/ExportSettings'
 import { AppHeader } from '@/components/layout/AppHeader'
 import { AppShell } from '@/components/layout/AppShell'
@@ -17,15 +18,19 @@ import { CanvasStage } from '@/components/stage/CanvasStage'
 import { PreviewControls } from '@/components/stage/PreviewControls'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { SegmentedControl } from '@/components/ui/SegmentedControl'
 import { MESSAGE_MAX_LENGTH, MESSAGE_PLACEHOLDER } from '@/config/editor'
-import { getExportFormat } from '@/export'
+import { EXPORT_DURATIONS, getExportFormat } from '@/export'
 import { useAnimationEngine } from '@/hooks/useAnimationEngine'
 import { useEditorState } from '@/hooks/useEditorState'
 import { useExportSupport } from '@/hooks/useExportSupport'
 import { PREVIEW_QUALITY, usePreviewQuality } from '@/hooks/usePreviewQuality'
 import { useTextLayout } from '@/hooks/useTextLayout'
+import { useVideoExport } from '@/hooks/useVideoExport'
+import { isNativePlatform } from '@/services/platform'
+import { ANDROID_VIDEO_FOLDER } from '@/services/videoSaveService'
 import { TEXT_SAFE_AREA } from '@/config/output'
-import { selectBackground } from '@/state/editorState'
+import { selectBackground, selectFontOptions } from '@/state/editorState'
 import { hashString } from '@/utils/random'
 import styles from './HomePage.module.css'
 
@@ -43,6 +48,7 @@ export function HomePage() {
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [activeSection, setActiveSection] = useState('message')
   const exportSupport = useExportSupport()
+  const exporter = useVideoExport()
   const canvasRef = useRef(null)
 
   const category = getCategory(state.categoryId)
@@ -59,6 +65,8 @@ export function HomePage() {
   // effect, message, text or timing creates a new scene, which restarts the preview.
   const isStaticPreview = !visualStyle?.createScene
   const { textColor, durationSeconds, speed, effectId } = state
+  // Shared by the preview and the export so both play the identical animation.
+  const seed = hashString(`${visualStyle?.id}|${effectId}|${previewText}`)
   const scene = useMemo(() => {
     const layout = fontsReady ? textLayout : null
     if (!visualStyle?.createScene) return createStaticPreviewScene({ layout, style: textStyle })
@@ -69,9 +77,9 @@ export function HomePage() {
       effectId,
       durationSeconds,
       speed,
-      seed: hashString(`${visualStyle.id}|${effectId}|${previewText}`),
+      seed,
     })
-  }, [visualStyle, fontsReady, textLayout, textStyle, textColor, effectId, durationSeconds, speed, previewText])
+  }, [visualStyle, fontsReady, textLayout, textStyle, textColor, effectId, durationSeconds, speed, seed])
 
   const { previewMode, background: backgroundSettings } = state
   const background = useMemo(
@@ -86,6 +94,41 @@ export function HomePage() {
     durationSeconds: state.durationSeconds,
     pixelScale: PREVIEW_QUALITY[quality].pixelScale,
   })
+
+  // Export: the same scene inputs as the preview, rendered in a worker. Normal
+  // MP4 gets the selected background, WebM is transparent, Green Screen MP4 is
+  // always over #00FF00 (each format decides; see createExportJob).
+  const formatSupport = exportFormat ? exportSupport[exportFormat.id] : 'unsupported'
+  const exportUnavailable = exporter.isActive
+    ? 'An export is in progress.'
+    : formatSupport === 'checking'
+      ? 'Checking what this device can export…'
+      : formatSupport !== 'supported'
+        ? `${exportFormat?.label ?? 'This format'} isn't supported on this device. ${exportFormat?.alpha ? 'Try MP4.' : 'Try Transparent WebM.'}`
+        : !state.message.trim()
+          ? 'Type a message first.'
+          : !fontsReady
+            ? 'Loading fonts…'
+            : null
+  const startExport = () =>
+    exporter.start({
+      format: exportFormat,
+      durationSeconds: state.durationSeconds,
+      speed: state.speed,
+      categoryId: state.categoryId,
+      styleId: state.styleId,
+      effectId,
+      layout: textLayout,
+      textStyle,
+      textColor,
+      seed,
+      background: selectBackground(state, { forExport: exportFormat.container }),
+      fontRequest: { text: previewText, ...selectFontOptions(state) },
+    })
+  // The preset lengths, plus the current one if it was set elsewhere (Customize slider).
+  const durationOptions = [...new Set([...EXPORT_DURATIONS, state.durationSeconds])]
+    .sort((a, b) => a - b)
+    .map((seconds) => ({ value: seconds, label: `${seconds} s` }))
 
   const showSection = (id) => {
     setActiveSection(id)
@@ -183,9 +226,25 @@ export function HomePage() {
           <ExportSettings
             value={state.exportFormatId}
             support={exportSupport}
+            disabled={exporter.isActive}
             onChange={(formatId) => dispatch({ type: 'setExportFormat', formatId })}
           />
-          <ExportButton formatLabel={exportFormat?.label ?? 'video'} />
+          <SegmentedControl
+            label="Video length"
+            size="sm"
+            value={state.durationSeconds}
+            options={durationOptions}
+            onChange={(seconds) => !exporter.isActive && dispatch({ type: 'setDuration', seconds })}
+          />
+          <ExportButton
+            formatLabel={exportFormat?.label ?? 'video'}
+            onExport={startExport}
+            unavailableReason={exportUnavailable}
+          />
+          <ExportProgress
+            exporter={exporter}
+            saveLabel={isNativePlatform() ? `Save to ${ANDROID_VIDEO_FOLDER}` : 'Download'}
+          />
         </Card>
       </div>
 

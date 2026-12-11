@@ -1,9 +1,11 @@
 # WishKaro architecture: text, animation, export, performance and Android storage
 
 Status: implemented: the **text engine** (section 0), the **animation engine**
-(section 4), format definitions and capability checks (`src/export`), and share/cache
-services (`src/services`). Still a **plan**: the video exporters, export worker and
-Android gallery plugin described in sections 1–3.
+(section 4) and the **video export engine** (sections 1–2; details, validation and
+results in [PHASE5_EXPORT_ENGINE.md](PHASE5_EXPORT_ENGINE.md); the third format, Green
+Screen MP4, in [PHASE5_GREEN_SCREEN.md](PHASE5_GREEN_SCREEN.md)). Android saving uses the
+Capacitor Filesystem plugin (`Movies/WishKaro`) rather than the MediaStore plugin
+sketched in section 3, which remains the fallback if device testing shows it's needed.
 
 ---
 

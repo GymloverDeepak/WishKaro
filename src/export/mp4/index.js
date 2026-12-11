@@ -2,8 +2,8 @@ import { baseEncoderConfig, isEncoderConfigSupported } from '../encoderSupport'
 
 /**
  * Standard MP4: H.264, opaque. Plays everywhere: galleries, WhatsApp,
- * Instagram. The exporter (VideoEncoder → MP4 muxer, in the export
- * worker) is not implemented yet; see docs/ARCHITECTURE.md.
+ * Instagram. Encoded with WebCodecs and muxed by Mediabunny in the export
+ * worker (src/export/encodeVideo.js); see docs/PHASE5_EXPORT_ENGINE.md.
  */
 export const MP4_FORMAT = Object.freeze({
   id: 'mp4-h264',

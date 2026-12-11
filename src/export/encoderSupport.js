@@ -16,6 +16,20 @@ export function baseEncoderConfig({ fps = EXPORT_DEFAULTS.fps, bitrate = EXPORT_
 }
 
 /**
+ * Whether this runtime can run the export pipeline at all: a module Web
+ * Worker rendering into an OffscreenCanvas, encoding with WebCodecs.
+ * @param {typeof globalThis} [scope]
+ */
+export function canRunExportWorker(scope = globalThis) {
+  return (
+    typeof scope.Worker === 'function' &&
+    typeof scope.OffscreenCanvas === 'function' &&
+    typeof scope.VideoEncoder === 'function' &&
+    typeof scope.VideoFrame === 'function'
+  )
+}
+
+/**
  * Whether this runtime can encode `config` with WebCodecs.
  * Works on the main thread and inside workers.
  *
