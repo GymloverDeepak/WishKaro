@@ -62,7 +62,8 @@ function verifyApk(apk) {
   const signing = run(java, ['-jar', join(tools, 'lib', 'apksigner.jar'), 'verify', '--verbose', '--print-certs', apk])
   if (!signing.ok) fail(`APK signature does not verify:\n${signing.output}`)
   if (!/Verified using v2 scheme \(APK Signature Scheme v2\): true/.test(signing.output)) fail('APK is not signed with APK Signature Scheme v2.')
-  const signer = signing.output.match(/Signer #1 certificate DN: (.+)/)?.[1]?.trim()
+  // apksigner labels the signer "Signer #1" or, for v3-signed APKs, "V3.0 Signer".
+  const signer = signing.output.match(/(?:Signer #1|V3\.0 Signer:) certificate DN: (.+)/)?.[1]?.trim()
   if (!signer) fail('APK has no signer certificate.')
   if (/CN=Android Debug/i.test(signer)) fail('APK is signed with the Android debug key; only a release-signed APK may be published.')
 
@@ -71,7 +72,7 @@ function verifyApk(apk) {
     bytes: data.length,
     sha256: createHash('sha256').update(data).digest('hex'),
     signer,
-    certSha256: signing.output.match(/Signer #1 certificate SHA-256 digest: ([0-9a-f]+)/)?.[1],
+    certSha256: signing.output.match(/(?:Signer #1|V3\.0 Signer:) certificate SHA-256 digest: ([0-9a-f]+)/)?.[1],
     versionCode: pkg[2],
   }
 }
@@ -79,7 +80,7 @@ function verifyApk(apk) {
 let apk = null
 if (existsSync(apkSource)) {
   apk = verifyApk(apkSource)
-  console.log(`build:web: ${APP_ID} ${version} (versionCode ${apk.versionCode}, ${apk.bytes} bytes) signed by ${apk.signer}`)
+  console.log(`build:web: ${APP_ID} ${version} (versionCode ${apk.versionCode}, ${apk.bytes} bytes) signed by ${apk.signer}, certificate SHA-256 ${apk.certSha256}`)
 } else if (!preview) {
   fail(`signed APK not found at ${apkSource}. Build and sign the release first (or pass --preview for a local, non-deployable build).`)
 }
@@ -90,7 +91,7 @@ const vite = spawnSync(process.execPath, [join(root, 'node_modules', 'vite', 'bi
   stdio: 'inherit',
   env: {
     ...process.env,
-    VITE_PUBLIC_SITE_URL: process.env.VITE_PUBLIC_SITE_URL || 'https://wishkaro.vercel.app',
+    VITE_PUBLIC_SITE_URL: process.env.VITE_PUBLIC_SITE_URL || 'https://wish-karo.vercel.app',
     VITE_APK_SIZE_BYTES: apk ? String(apk.bytes) : '',
     VITE_APK_SHA256: apk ? apk.sha256 : '',
   },
