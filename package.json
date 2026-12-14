@@ -1,7 +1,7 @@
 {
   "name": "wishkaro",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "WishKaro – Celebration Maker: animated celebration text with HD MP4 and transparent WebM export (web + Android).",
   "type": "module",
   "engines": {
@@ -11,11 +11,14 @@
     "dev": "vite",
     "dev:host": "vite --host",
     "build": "vite build",
+    "build:web": "node scripts/build-web.mjs",
+    "build:web:preview": "node scripts/build-web.mjs --preview",
     "preview": "vite preview",
     "lint": "oxlint",
     "test": "vitest run && node scripts/test-browser.mjs",
     "test:unit": "vitest run",
     "test:browser": "node scripts/test-browser.mjs",
+    "test:site": "node scripts/test-site.mjs",
     "audit:visual": "node scripts/test-browser.mjs --audit",
     "cap:sync": "npm run build && cap sync android",
     "cap:open": "cap open android",

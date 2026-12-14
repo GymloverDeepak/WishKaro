@@ -24,9 +24,11 @@ coverage
 *.jks
 keystore.properties
 
-# Built Android artifacts (publish via GitHub Releases instead)
+# Built Android artifacts (published with the website build, never committed)
 *.apk
 *.aab
+*.apk.sha256
+release/
 
 # Deployment
 .vercel
